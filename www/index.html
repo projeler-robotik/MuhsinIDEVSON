@@ -1,0 +1,2386 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b101b">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/x-icon" href="icon.ico">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>MuhsinIDE — Arduino Uno R3</title>
+<style>
+:root{
+  --bg:#0b101b;
+  --bg2:#111827;
+  --panel:#151e30;
+  --panel2:#1c273d;
+  --line:#26344f;
+  --text:#f1f5f9;
+  --muted:#94a3b8;
+  --accent:#00d4aa;
+  --accent2:#00a8e8;
+  --danger:#ff4d5a;
+  --warn:#f59e0b;
+  --shadow:0 12px 32px rgba(0,0,0,.35);
+  --radius:18px;
+}
+body.light{
+  --bg:#f4f7fb;
+  --bg2:#eaf0f8;
+  --panel:#ffffff;
+  --panel2:#f1f5f9;
+  --line:#dbe4f0;
+  --text:#0f172a;
+  --muted:#64748b;
+  --accent:#00a884;
+  --accent2:#0284c7;
+  --danger:#e11d48;
+  --warn:#d97706;
+  --shadow:0 10px 28px rgba(15,23,42,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;background:var(--bg);color:var(--text);transition:background .25s,color .25s}
+.app{max-width:760px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:0 16px 32px}
+
+/* Topbar */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.3px;font-size:17px}
+.logo{width:38px;height:38px;border-radius:11px;overflow:hidden;display:block;flex-shrink:0;box-shadow:0 4px 14px rgba(0,212,170,.3)}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.icon-btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:8px 12px;font-weight:700;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.18s}
+.icon-btn:hover{border-color:var(--accent)}
+
+/* Pages */
+.page{display:none;animation:fadeIn .22s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Typography & Layout */
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+h1{margin:0 0 6px;font-size:26px;letter-spacing:-.5px;line-height:1.2}
+h2{margin:0 0 10px;font-size:18px;letter-spacing:-.3px}
+p{margin:0 0 14px;color:var(--muted);line-height:1.5;font-size:14px}
+.small{font-size:12px}
+.muted{color:var(--muted)}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:480px){.grid2{grid-template-columns:1fr}}
+
+/* Cards */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.status-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.5px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+
+/* Forms & Buttons */
+.field{display:block;margin-bottom:13px}
+.field span{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}
+input[type="text"],input[type="password"],.select{width:100%;border:1px solid var(--line);border-radius:13px;background:var(--panel2);color:var(--text);padding:13px 14px;font-size:14px;outline:none;transition:border-color .18s}
+input:focus,.select:focus{border-color:var(--accent)}
+.check-row{display:flex;align-items:center;gap:9px;margin:10px 0 14px;font-size:13px;color:var(--text);cursor:pointer;user-select:none}
+.check-row input{width:18px;height:18px;accent-color:var(--accent)}
+
+.primary,.secondary,.ghost,.danger-btn{border:0;border-radius:13px;padding:13px 16px;font-weight:750;font-size:14px;cursor:pointer;transition:.18s;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.primary{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#05131a;box-shadow:0 6px 18px rgba(0,212,170,.25)}
+.primary:hover{filter:brightness(1.06)}
+.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.secondary:hover{border-color:var(--accent)}
+.ghost{width:100%;background:transparent;color:var(--muted);border:1px solid var(--line);margin-top:8px}
+.ghost:hover{color:var(--text);border-color:var(--text)}
+.danger-btn{background:color-mix(in srgb,var(--danger) 15%,transparent);color:var(--danger);border:1px solid color-mix(in srgb,var(--danger) 35%,transparent)}
+.danger-link{color:var(--danger);background:transparent;border:0;padding:10px 6px;font-weight:800;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+.notice{margin-top:12px;padding:12px 14px;border-radius:13px;background:var(--panel2);border:1px solid var(--line);font-size:13px;line-height:1.45;color:var(--text);white-space:pre-wrap;word-break:break-word}
+.notice.ok{border-color:color-mix(in srgb,var(--accent) 50%,transparent);background:color-mix(in srgb,var(--accent) 10%,var(--panel2))}
+.notice.err{border-color:color-mix(in srgb,var(--danger) 50%,transparent);background:color-mix(in srgb,var(--danger) 10%,var(--panel2))}
+
+/* Tile buttons on Home */
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;text-align:left;cursor:pointer;transition:.18s;display:flex;flex-direction:column;gap:8px;color:var(--text)}
+.tile:hover{border-color:var(--accent);transform:translateY(-2px)}
+.tile-icon{width:40px;height:40px;border-radius:12px;background:var(--panel2);display:grid;place-items:center;font-size:20px}
+.tile b{font-size:15px}
+
+/* Code Editor */
+.editor-shell{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#090d16;box-shadow:var(--shadow)}
+body.light .editor-shell{background:#0f172a}
+.editor-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#111827;border-bottom:1px solid #1e293b;color:#94a3b8;font-size:12px}
+.dots{display:flex;gap:6px}
+.dots span{width:10px;height:10px;border-radius:50%}
+.dots span:nth-child(1){background:#ff5f56}
+.dots span:nth-child(2){background:#ffbd2e}
+.dots span:nth-child(3){background:#27c93f}
+.editor-body{display:flex;min-height:330px;max-height:52vh}
+.line-nums{margin:0;padding:14px 10px 14px 14px;background:#0d1320;color:#475569;font-family:"JetBrains Mono","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;line-height:1.6;text-align:right;user-select:none;overflow:hidden;min-width:44px;border-right:1px solid #1e293b}
+.code-area{flex:1;border:0;outline:0;resize:none;padding:14px;background:transparent;color:#e2e8f0;font-family:"JetBrains Mono","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;line-height:1.6;tab-size:2;white-space:pre;overflow:auto}
+
+/* Lists & Photos */
+.project-item{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);margin-bottom:10px}
+.thumb{width:40px;height:40px;border-radius:11px;background:var(--panel);display:grid;place-items:center;font-size:18px;flex-shrink:0}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:12px}
+.photo-card{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel2)}
+.photo-card img{width:100%;height:130px;object-fit:cover;display:block}
+.photo-card .photo-meta{padding:8px 10px;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.photo-del{border:0;background:transparent;color:var(--danger);font-weight:800;cursor:pointer;font-size:13px}
+
+/* Welcome Modal */
+.modal-backdrop{position:fixed;inset:0;z-index:9999;background:rgba(4,8,16,.72);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:18px;animation:fadeIn .2s ease}
+.modal-backdrop.open{display:flex}
+.modal-card{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px 22px;box-shadow:0 20px 50px rgba(0,0,0,.45);text-align:center}
+.modal-badge{width:76px;height:76px;margin:0 auto 14px;border-radius:20px;overflow:hidden;display:block;box-shadow:0 8px 24px rgba(0,212,170,.32)}
+.modal-badge img{width:100%;height:100%;object-fit:cover;display:block}
+.modal-card h2{margin:0 0 10px;font-size:20px}
+.modal-card p{margin:0 0 20px;font-size:14.5px;line-height:1.6;color:var(--text)}
+
+.status-pill.online{background:rgba(0,212,170,.16);color:var(--accent);border-color:rgba(0,212,170,.35)}
+.status-pill.offline{background:rgba(255,176,32,.14);color:var(--warn);border-color:rgba(255,176,32,.32)}
+.serial-box{background:#050a14;border:1px solid var(--line);border-radius:12px;padding:12px;height:290px;overflow-y:auto;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px;line-height:1.5;color:#7ef7d4;white-space:pre-wrap;word-break:break-word}
+.chat-box{background:#060c18;border:1px solid var(--line);border-radius:12px;padding:12px;height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.chat-msg{padding:10px 12px;border-radius:12px;font-size:13.5px;line-height:1.5;max-width:92%;white-space:pre-wrap;word-break:break-word}
+.chat-msg.user{align-self:flex-end;background:rgba(0,212,170,.16);border:1px solid rgba(0,212,170,.35);color:var(--text)}
+.chat-msg.ai{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+.lib-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);margin-bottom:8px}
+.help-item{border:1px solid var(--line);border-radius:12px;background:var(--panel2);margin-bottom:8px;overflow:hidden}
+.help-item summary{padding:12px 14px;cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.help-item summary::-webkit-details-marker{display:none}
+.help-item[open] summary{border-bottom:1px solid var(--line);color:var(--accent)}
+.help-body{padding:12px 14px;font-size:13.5px;line-height:1.55;color:var(--muted)}
+.lightbox{position:fixed;inset:0;background:rgba(4,8,16,.92);display:none;flex-direction:column;z-index:9999;padding:12px}
+.lightbox.open{display:flex}
+.lightbox-stage{flex:1;overflow:auto;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:#050a14;margin:10px 0}
+.lightbox-stage img{max-width:none;transform-origin:center center;transition:transform .15s ease;border-radius:8px}
+.photo-card img{cursor:zoom-in}
+
+
+.status-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
+.ai-dev-toast{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 13px;margin-bottom:10px;border-radius:11px;
+  background:rgba(255,176,32,.11);border:1px solid rgba(255,176,32,.30);
+  color:#ffd584;font-size:12.5px;line-height:1.4;
+  opacity:0;transform:translateY(-6px);pointer-events:none;
+  transition:opacity .3s ease,transform .3s ease;
+  max-height:0;overflow:hidden;padding-top:0;padding-bottom:0;margin-bottom:0;border-width:0;
+}
+.ai-dev-toast.show{
+  opacity:1;transform:translateY(0);pointer-events:auto;
+  max-height:80px;padding:9px 13px;margin-bottom:10px;border-width:1px;
+}
+.ai-dev-toast button{
+  background:transparent;border:none;color:#ffd584;font-size:14px;
+  padding:0 4px;cursor:pointer;opacity:.75;line-height:1;
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="row">
+      <button id="backBtn" class="icon-btn" style="display:none" onclick="goBack()">← Geri</button>
+      <div class="brand">
+        <div class="logo"><img src="icon-192.png" alt="MuhsinIDE"></div>
+        <span>MuhsinIDE <span class="muted small" style="font-weight:600">Uno R3</span></span>
+      </div>
+    </div>
+    <div class="row">
+      <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="Tema Değiştir">☀️</button>
+      <button class="icon-btn" id="accountTopBtn" style="display:none" onclick="show('account')">👤</button>
+    </div>
+  </header>
+
+  <!-- LOGIN PAGE -->
+  <section id="login" class="page active">
+    <div class="eyebrow">ÇEVRİMDIŞI &amp; GÜVENLİ</div>
+    <h1>Tekrar hoş geldin.</h1>
+    <p>Arduino Uno R3 projelerine ve devre fotoğraflarına erişmek için giriş yap.</p>
+    <div id="autoLoginBanner" class="notice ok" style="display:none;margin-bottom:14px"></div>
+    <div class="card">
+      <label class="field"><span>Kullanıcı adı</span><input id="loginUser" type="text" placeholder="Kullanıcı adın" autocomplete="username"></label>
+      <label class="field"><span>Şifre</span><input id="loginPass" type="password" placeholder="Şifren" autocomplete="current-password"></label>
+      <label class="check-row"><input id="remember" type="checkbox"><span>Beni hatırla (açılışta 1 sn sonra otomatik giriş)</span></label>
+      <button class="primary" onclick="login()">Giriş Yap</button>
+      <div style="text-align:center;margin-top:6px">
+        <button class="danger-link" onclick="show('forgot')">Şifremi Unuttum</button>
+      </div>
+      <div id="loginMsg" class="notice err" style="display:none"></div>
+      <button class="ghost" onclick="show('register')">Hesabın yok mu? Üye Ol</button>
+    </div>
+  </section>
+
+  <!-- REGISTER PAGE -->
+  <section id="register" class="page">
+    <div class="eyebrow">YENİ HESAP</div>
+    <h1>Yerel hesap oluştur.</h1>
+    <p>Sunucusuz ve internetsiz çalışır. Şifren PBKDF2-SHA-256 ile özetlenerek cihazında saklanır.</p>
+    <div class="card">
+      <label class="field"><span>Kullanıcı adı</span><input id="regUser" type="text" placeholder="Örn: emre_maker" autocomplete="username"></label>
+      <label class="field"><span>Şifre</span><input id="regPass" type="password" placeholder="En az 8 karakter" autocomplete="new-password"></label>
+      <button class="primary" onclick="register()">Üye Ol</button>
+      <div id="regMsg" class="notice" style="display:none"></div>
+      <div id="recoveryBox" class="notice ok" style="display:none">
+        <b>Kurtarma kodun — şimdi kaydet!</b>
+        <div id="recoveryCodeShown" style="font-size:20px;font-weight:900;letter-spacing:2px;margin:10px 0"></div>
+        <button class="secondary" style="width:100%" onclick="copyRecovery()">📋 Kodu Kopyala</button>
+        <p class="small" style="margin:8px 0 0">Bu kod yalnızca bir kez gösterilir. Şifreni unutursan sıfırlamak için gereklidir.</p>
+      </div>
+      <button class="ghost" onclick="show('login')">Giriş ekranına dön</button>
+    </div>
+  </section>
+
+  <!-- FORGOT PASSWORD PAGE -->
+  <section id="forgot" class="page">
+    <div class="eyebrow">HESAP KURTARMA</div>
+    <h1>Şifreni yenile.</h1>
+    <p>Kayıt sırasında verilen kurtarma kodunu girerek şifreni çevrimdışı sıfırlayabilirsin.</p>
+    <div class="card">
+      <label class="field"><span>Kullanıcı adı</span><input id="resetUser" type="text" placeholder="Kullanıcı adın" autocomplete="username"></label>
+      <label class="field"><span>Kurtarma kodu</span><input id="resetCode" type="text" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters"></label>
+      <label class="field"><span>Yeni şifre</span><input id="resetPass" type="password" placeholder="En az 8 karakter" autocomplete="new-password"></label>
+      <button class="primary" onclick="resetPassword()">Şifreyi Yenile</button>
+      <div id="resetMsg" class="notice" style="display:none"></div>
+      <button class="ghost" onclick="show('login')">Giriş ekranına dön</button>
+    </div>
+  </section>
+
+  <!-- HOME PAGE -->
+  <section id="home" class="page">
+    <div class="row between wrap" style="margin-bottom:14px">
+      <div>
+        <div class="eyebrow">ARDUINO UNO R3 ÇALIŞMA ALANI</div>
+        <h1 id="welcomeTitle">Merhaba! 👋</h1>
+        <p style="margin-bottom:0">Akıllı Çevrimiçi / Çevrimdışı Mobil Arduino IDE</p>
+      </div>
+      <div class="status-row">
+        <span id="netStatusPill" class="status-pill offline">● ÇEVRİMDIŞI</span>
+        <span id="homeOtgPill" class="status-pill offline">🔌 OTG: BEKLENİYOR</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row between" style="margin-bottom:10px">
+        <div>
+          <b>🧩 Aktif Kart</b>
+          <div class="muted small" style="margin-top:3px">Arduino Uno R3 (ATmega328P · CH340 / ATmega16U2)</div>
+        </div>
+        <span class="status-pill">16 MHz</span>
+      </div>
+      <label class="field" style="margin-bottom:4px">
+        <span>Seçili Kart</span>
+        <select id="boardSelect" class="select" onchange="saveBoard()">
+          <option value="Arduino Uno R3 (ATmega328P · CH340/ATmega16U2)">Arduino Uno R3 (ATmega328P · CH340/ATmega16U2)</option>
+        </select>
+      </label>
+      <div id="homeOtgDetail" class="small muted" style="margin-top:6px">🔌 OTG Durumu: Arduino Uno R3 bağlantısı bekleniyor</div>
+      <div id="homeMsg" class="notice" style="display:none"></div>
+    </div>
+
+    <div class="grid2">
+      <button class="tile" onclick="newProject()">
+        <div class="tile-icon">✨</div>
+        <b>Yeni Kod Yaz</b>
+        <span class="small muted">Hazır setup() &amp; loop() şablonu</span>
+      </button>
+      <button class="tile" onclick="openProjectsPage()">
+        <div class="tile-icon">📂</div>
+        <b>Kayıtlı Kodlarım</b>
+        <span class="small muted" id="projectCountLabel">0 kayıtlı proje</span>
+      </button>
+      <button class="tile" onclick="openExamplesPage()">
+        <div class="tile-icon">📖</div>
+        <b>Örnekler</b>
+        <span class="small muted" id="exampleCountLabel">Arduino &amp; kütüphane örnekleri</span>
+      </button>
+      <button class="tile" onclick="openLibrariesPage()">
+        <div class="tile-icon">📚</div>
+        <b>Kütüphanelerim</b>
+        <span class="small muted" id="libCountLabel">Dahili + .zip ekle</span>
+      </button>
+      <button class="tile" onclick="openSerialPage()">
+        <div class="tile-icon">📡</div>
+        <b>Seri Port Ekranım</b>
+        <span class="small muted">Canlı OTG seri port okuyucu</span>
+      </button>
+      <button id="aiHomeTile" class="tile" onclick="openAiPage()" style="display:none;border-color:rgba(0,212,170,.4)">
+        <div class="tile-icon">🤖</div>
+        <b>Yapay Zeka Asistanı</b>
+        <span class="small muted">Çevrimiçi kod &amp; hata yardımı</span>
+      </button>
+      <button class="tile" onclick="openPhotosPage()">
+        <div class="tile-icon">📷</div>
+        <b>Devre Fotoğraflarım</b>
+        <span class="small muted" id="photoCountLabel">0 devre fotoğrafı</span>
+      </button>
+      <button class="tile" onclick="show('help')">
+        <div class="tile-icon">❓</div>
+        <b>Yardım &amp; Rehber</b>
+        <span class="small muted">Sorunlara hazır çözümler</span>
+      </button>
+      <button class="tile" onclick="show('account')">
+        <div class="tile-icon">🛡️</div>
+        <b>Hesap &amp; Yedek</b>
+        <span class="small muted">Yerel güvenlik &amp; dışa aktar</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- CODE EDITOR PAGE -->
+  <section id="editor" class="page">
+    <div class="row between wrap" style="margin-bottom:10px">
+      <input id="projectName" type="text" value="Yeni_Proje" style="flex:1;min-width:180px;font-weight:700" placeholder="Proje adı">
+      <div class="row">
+        <button class="secondary" onclick="undoCode()" title="Geri Al">↩️ Geri Al</button>
+        <button class="secondary" onclick="saveProject()">💾 Kaydet</button>
+      </div>
+    </div>
+
+    <div class="editor-shell">
+      <div class="editor-bar">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <span>Arduino Uno R3 · .ino</span>
+        <span id="lineCount">7 satır</span>
+      </div>
+      <div class="editor-body">
+        <pre id="lineNums" class="line-nums">1</pre>
+        <textarea id="code" class="code-area" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+      </div>
+    </div>
+
+    <div class="row wrap" style="margin-top:12px">
+      <button id="compileBtn" class="secondary" style="flex:1" onclick="compileCode()">⚙️ Doğrula</button>
+      <label class="secondary" style="flex:1;cursor:pointer;text-align:center" title=".ino veya .hex dosyası aç">
+        📂 Dosya Aç
+        <input id="inoFileInput" type="file" accept=".ino,.hex,.txt,.cpp,.h" style="display:none" onchange="handleInoSelect(event)">
+      </label>
+      <button id="uploadBtn" class="primary" style="flex:1.5" onclick="uploadCode()">🚀 OTG ile Yükle</button>
+      <button class="secondary" onclick="downloadIno()" title=".ino olarak indir">⬇️ .ino</button>
+    </div>
+    <div class="row between wrap" style="margin-top:8px">
+      <div id="compilerStatus" class="small muted">📱 Ortam kontrol ediliyor...</div>
+      <span id="editorPortBadge" class="small muted">🔌 OTG: Otomatik</span>
+    </div>
+    <div id="uploadProgressWrap" style="display:none;margin-top:8px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;height:10px;overflow:hidden">
+      <div id="uploadProgressBar" style="width:0%;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .15s"></div>
+    </div>
+    <div id="editorMsg" class="notice" style="display:none"></div>
+  </section>
+
+  <!-- PROJECTS LIST PAGE -->
+  <section id="projects" class="page">
+    <div class="row between wrap" style="margin-bottom:12px">
+      <div>
+        <div class="eyebrow">ARŞİVİN</div>
+        <h1>Kayıtlı Kodlarım</h1>
+      </div>
+      <button class="secondary" onclick="newProject()">+ Yeni Proje</button>
+    </div>
+    <div id="projectList"></div>
+  </section>
+
+  <!-- CIRCUIT PHOTOS PAGE -->
+  <section id="photos" class="page">
+    <div class="row between wrap" style="margin-bottom:12px">
+      <div>
+        <div class="eyebrow">GALERİ</div>
+        <h1>Devre Fotoğraflarım</h1>
+      </div>
+      <label class="secondary" style="cursor:pointer">
+        📷 Fotoğraf Ekle
+        <input type="file" accept="image/*" multiple style="display:none" onchange="addPhotos(event)">
+      </label>
+    </div>
+    <p>Breadboard ve Arduino Uno R3 bağlantılarını burada sakla. Fotoğraflar hesabına özel olarak cihazda tutulur.</p>
+    <div id="photoMsg" class="notice" style="display:none"></div>
+    <div id="photoGrid" class="photo-grid"></div>
+  </section>
+
+  <!-- EXAMPLES PAGE -->
+  <section id="examples" class="page">
+    <div class="row between wrap" style="margin-bottom:12px">
+      <div>
+        <div class="eyebrow">HAZIR KODLAR</div>
+        <h1>📖 Arduino Örnekleri</h1>
+      </div>
+      <button class="secondary" onclick="openLibrariesPage()">📚 Kütüphane Ekle</button>
+    </div>
+    <p>Arduino IDE’deki gibi hazır temel örnekleri, dahili kütüphane örneklerini ve kendi eklediğin <code>.zip</code> kütüphanelerinin içindeki örnekleri tek tıkla editörde açabilirsin.</p>
+    <div class="card">
+      <b style="display:block;margin-bottom:10px">📦 Eklenen Kütüphane Örnekleri (.zip)</b>
+      <div id="customExamplesList"></div>
+    </div>
+    <div class="card">
+      <b style="display:block;margin-bottom:10px">⚡ Temel Arduino Uno R3 Örnekleri</b>
+      <div id="basicExamplesList"></div>
+    </div>
+    <div class="card">
+      <b style="display:block;margin-bottom:10px">🧩 Dahili Kütüphane Örnekleri</b>
+      <div id="libExamplesList"></div>
+    </div>
+  </section>
+
+  <!-- LIBRARIES PAGE -->
+  <section id="libraries" class="page">
+    <div class="row between wrap" style="margin-bottom:12px">
+      <div>
+        <div class="eyebrow">KÜTÜPHANE YÖNETİCİSİ</div>
+        <h1>Kütüphanelerim</h1>
+      </div>
+      <label class="primary" style="cursor:pointer;padding:9px 14px;border-radius:10px;font-weight:700;font-size:13px">
+        📦 .zip Kütüphane Ekle
+        <input id="zipLibInput" type="file" accept=".zip,application/zip" style="display:none" onchange="addZipLibrary(event)">
+      </label>
+    </div>
+    <p>Dahili Arduino Uno R3 kütüphanelerini veya kendi eklediğin harici <code>.zip</code> kütüphanelerini tek tıkla koduna ekleyebilirsin.</p>
+    <div id="libMsg" class="notice" style="display:none"></div>
+    <div class="card">
+      <b style="display:block;margin-bottom:10px">📦 Eklenen Harici (.zip) Kütüphaneler</b>
+      <div id="customLibList"></div>
+    </div>
+    <div class="card">
+      <b style="display:block;margin-bottom:10px">⚡ Dahili Uno R3 Kütüphaneleri</b>
+      <div id="builtinLibList"></div>
+    </div>
+  </section>
+
+  <!-- SERIAL MONITOR PAGE -->
+  <section id="serial" class="page">
+    <div class="row between wrap" style="margin-bottom:12px">
+      <div>
+        <div class="eyebrow">CANLI HABERLEŞME</div>
+        <h1>Seri Port Ekranım</h1>
+      </div>
+      <span id="serialConnBadge" class="status-pill offline">● BAĞLI DEĞİL</span>
+    </div>
+    <div class="card">
+      <div class="row wrap" style="margin-bottom:10px">
+        <select id="serialBaud" class="select" style="flex:1;min-width:130px">
+          <option value="9600" selected>9600 baud</option>
+          <option value="19200">19200 baud</option>
+          <option value="38400">38400 baud</option>
+          <option value="57600">57600 baud</option>
+          <option value="115200">115200 baud</option>
+        </select>
+        <button id="serialToggleBtn" class="primary" onclick="toggleSerialMonitor()">▶ Bağlan ve Oku</button>
+        <button class="secondary" onclick="clearSerialOutput()">🧹 Temizle</button>
+      </div>
+      <div id="serialOutput" class="serial-box">Seri port verisi bekleniyor... Arduino Uno R3'ü OTG ile bağlayıp "Bağlan ve Oku" butonuna bas.</div>
+      <div class="row wrap" style="margin-top:10px">
+        <input id="serialSendInput" type="text" placeholder="Arduino'ya veri gönder..." style="flex:1" onkeydown="if(event.key==='Enter')sendSerialData()">
+        <select id="serialLineEnd" class="select" style="width:auto">
+          <option value="\n">Yeni Satır (\n)</option>
+          <option value="\r\n">CR+LF (\r\n)</option>
+          <option value="">Yok</option>
+        </select>
+        <button class="secondary" onclick="sendSerialData()">Gönder</button>
+      </div>
+      <div id="serialMsg" class="notice" style="display:none"></div>
+    </div>
+  </section>
+
+  <!-- AI ASSISTANT PAGE (ONLINE ONLY) -->
+  <section id="ai" class="page">
+    <div class="row between wrap" style="margin-bottom:12px">
+      <div>
+        <div class="eyebrow">ÇEVRİMİÇİ ASİSTAN</div>
+        <h1>🤖 Yapay Zeka Asistanı</h1>
+      </div>
+      <button class="secondary" onclick="toggleAiSettings()">⚙️ API Ayarı</button>
+    </div>
+    <div id="aiDevToast" class="ai-dev-toast" role="status" aria-live="polite">
+      <span>ℹ️ Yapay zeka geliştirme aşamasındadır.</span>
+      <button type="button" onclick="hideAiDevToast()" aria-label="Kapat">✕</button>
+    </div>
+    <div id="aiSettingsBox" class="card" style="display:none">
+      <label class="field" style="margin-bottom:8px">
+        <span>Ücretsiz Gemini API Anahtarı (Cihazda güvenle saklanır)</span>
+        <div class="row">
+          <input id="aiApiKeyInput" type="password" placeholder="AIza..." style="flex:1">
+          <button class="primary" onclick="saveAiApiKey()">Kaydet</button>
+        </div>
+      </label>
+      <div class="small muted">Ücretsiz anahtar almak için: aistudio.google.com/apikey</div>
+    </div>
+    <div class="card">
+      <div class="row wrap" style="margin-bottom:10px">
+        <button class="secondary small" onclick="askAiQuick('Arduino Uno R3 için 13. pindeki LEDi 1 saniye arayla yakıp söndüren kod yaz.')">💡 Blink Kodu</button>
+        <button class="secondary small" onclick="askAiQuick('HC-SR04 ultrasonik mesafe sensörü ile Uno R3 bağlantı pinlerini ve Serial.print kodunu yaz.')">📏 HC-SR04</button>
+        <button class="secondary small" onclick="askAiWithEditorCode()">🛠️ Editördeki Kodumu İncele</button>
+      </div>
+      <div id="aiChatBox" class="chat-box">
+        <div class="chat-msg ai">Merhaba! Ben MuhsinIDE Çevrimiçi Yapay Zeka Asistanı. Arduino Uno R3 kodları yazabilir, hatalarını bulabilir veya devre bağlantılarında yardım edebilirim.</div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <input id="aiPromptInput" type="text" placeholder="Arduino hakkında bir şey sor..." style="flex:1" onkeydown="if(event.key==='Enter')sendAiPrompt()">
+        <button id="aiSendBtn" class="primary" onclick="sendAiPrompt()">Gönder</button>
+      </div>
+      <div id="aiMsg" class="notice" style="display:none"></div>
+    </div>
+  </section>
+
+  <!-- HELP & GUIDE PAGE -->
+  <section id="help" class="page">
+    <div class="row between wrap" style="margin-bottom:12px">
+      <div>
+        <div class="eyebrow">SORUN GİDERME</div>
+        <h1>❓ Yardım &amp; Rehber</h1>
+      </div>
+    </div>
+    <p>MuhsinIDE ve Arduino Uno R3 kullanırken karşılaşabileceğin sorunlar için hazır çözümler:</p>
+    <details class="help-item" open>
+      <summary>🔌 Telefonum Arduino Uno R3'ü OTG ile görmüyor <span>▾</span></summary>
+      <div class="help-body">
+        1. Telefonunun <b>Ayarlar → Ek Ayarlar → OTG Bağlantısı</b> seçeneğinin açık olduğundan emin ol (bazı telefonlarda 10 dakika kullanılmazsa otomatik kapanır).<br>
+        2. Sadece şarj özellikli kablolar veri aktarmaz; <b>veri destekli OTG dönüştürücü</b> kullan.<br>
+        3. Arduino'nun üzerindeki yeşil <b>ON</b> ışığının yandığını kontrol et.
+      </div>
+    </details>
+    <details class="help-item">
+      <summary>📡 Seri Port Ekranında anlamsız / bozuk karakterler çıkıyor <span>▾</span></summary>
+      <div class="help-body">
+        Kodundaki <code>Serial.begin(9600);</code> hızı ile <b>Seri Port Ekranım</b> sayfasında seçtiğin <b>Baud hızı</b> birebir aynı olmalıdır. İkisini de <code>9600</code> veya <code>115200</code> yaparak tekrar bağlan.
+      </div>
+    </details>
+    <details class="help-item">
+      <summary>🚀 OTG ile yükleme sırasında senkronizasyon (Optiboot) hatası veriyor <span>▾</span></summary>
+      <div class="help-body">
+        1. Arduino Uno R3'ün <b>0 (RX)</b> ve <b>1 (TX)</b> pinlerine bağlı Bluetooth veya sensör kablosu varsa yükleme sırasında çıkar.<br>
+        2. Yükleme başlarken Arduino üzerindeki <b>RESET</b> tuşuna bir kez basıp bırak.
+      </div>
+    </details>
+    <details class="help-item">
+      <summary>📚 Harici .zip kütüphane nasıl eklenir? <span>▾</span></summary>
+      <div class="help-body">
+        Ana sayfadan <b>Kütüphanelerim → 📦 .zip Kütüphane Ekle</b> butonuna basıp indirdiğin kütüphane <code>.zip</code> dosyasını seç. MuhsinIDE içindeki <code>.h</code> başlık dosyasını otomatik bulur; yanındaki <b>+ Koda Ekle</b> butonuyla <code>#include</code> satırını koduna ekler.
+      </div>
+    </details>
+    <details class="help-item">
+      <summary>🌐 Çevrimiçi ve Çevrimdışı ortam farkı nedir? <span>▾</span></summary>
+      <div class="help-body">
+        Uygulama internet bağlantını otomatik algılar. İnternet varken üstte <b>🟢 ÇEVRİMİÇİ</b> yazar ve <b>🤖 Yapay Zeka Asistanı</b> açılır. İnternet yokken <b>⚪ ÇEVRİMDIŞI</b> moduna geçer; kod yazma, kütüphaneler, devre fotoğrafları ve Seri Port Ekranı internetsiz çalışmaya devam eder.
+      </div>
+    </details>
+    <details class="help-item">
+      <summary>📷 Devre fotoğrafını nasıl büyütür ve PDF/PNG indiririm? <span>▾</span></summary>
+      <div class="help-body">
+        <b>Devre Fotoğraflarım</b> sayfasında herhangi bir fotoğrafın üzerine dokun. Açılan tam ekran pencereden <b>+ / -</b> ile yakınlaştırıp uzaklaştırabilir, <b>PNG İndir</b> veya <b>PDF İndir</b> butonlarıyla cihazına kaydedebilirsin.
+      </div>
+    </details>
+  </section>
+
+  <!-- PHOTO LIGHTBOX MODAL -->
+  <div id="photoLightbox" class="lightbox">
+    <div class="row between wrap">
+      <b id="lightboxTitle" style="font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:65%">Devre Fotoğrafı</b>
+      <button class="secondary" onclick="closePhotoLightbox()">✕ Kapat</button>
+    </div>
+    <div class="lightbox-stage">
+      <img id="lightboxImg" src="" alt="Devre">
+    </div>
+    <div class="row between wrap">
+      <div class="row">
+        <button class="secondary" onclick="zoomLightbox(-0.25)">➖ Küçült</button>
+        <button class="secondary" onclick="resetLightboxZoom()">%100</button>
+        <button class="secondary" onclick="zoomLightbox(0.25)">➕ Büyüt</button>
+      </div>
+      <div class="row">
+        <button class="secondary" onclick="downloadLightboxPng()">⬇️ PNG İndir</button>
+        <button class="primary" onclick="downloadLightboxPdf()">📄 PDF İndir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACCOUNT PAGE -->
+  <section id="account" class="page">
+    <div class="eyebrow">HESAP &amp; GÜVENLİK</div>
+    <h1>Yerel Profilin</h1>
+    <div class="card">
+      <div class="row between">
+        <div>
+          <div class="small muted">Aktif kullanıcı</div>
+          <b id="accountName" style="font-size:19px">—</b>
+        </div>
+        <span class="status-pill">SUNUCUSUZ</span>
+      </div>
+      <p class="small" style="margin-top:10px;margin-bottom:0">Hesap bilgileri, projeler ve devre fotoğrafları yalnızca bu cihazda saklanır. Şifren açık metin olarak tutulmaz.</p>
+    </div>
+
+    <div class="card">
+      <h2>Yedekleme &amp; Aktarım</h2>
+      <p class="small">Projelerini JSON yedeği olarak indirebilir veya bilgisayardan/telefondan .ino dosyası içe aktarabilirsin.</p>
+      <div class="row wrap">
+        <button class="secondary" style="flex:1" onclick="backupAll()">⬇️ Tümünü Yedekle</button>
+        <label class="secondary" style="flex:1;cursor:pointer;text-align:center">
+          ⬆️ Yedek / .ino Yükle
+          <input type="file" accept=".json,.ino" style="display:none" onchange="restoreFile(event)">
+        </label>
+      </div>
+    </div>
+
+    <button class="danger-btn" style="width:100%" onclick="logout()">🚪 Çıkış Yap</button>
+  </section>
+</div>
+
+<script src="cordova.js"></script>
+
+<!-- ONE-TIME WELCOME MODAL -->
+<div id="welcomeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcomeModalTitle">
+  <div class="modal-card">
+    <div class="modal-badge"><img src="icon-192.png" alt="MuhsinIDE"></div>
+    <h2 id="welcomeModalTitle">Bilgilendirme</h2>
+    <p>Hoş geldiniz MuhsinIDE programına.Programım geliştirme aşamsında olamaktadır.Yakında yeni güncelleme ile yeni özellikler gelcektir : ) </p>
+    <button class="primary" onclick="closeWelcomeModal()">Kapat</button>
+  </div>
+</div>
+
+<script>
+const starter = `void setup() {
+
+}
+
+void loop() {
+
+}
+`;
+
+let currentPage = 'login';
+let historyPages = [];
+let undoStack = [];
+let selectedPort = null;
+let recoveryCodeOnce = '';
+let activeUser = null;
+let autoLoginTimer = null;
+
+const $ = id => document.getElementById(id);
+const ACCOUNTS_KEY = 'muhsin_ide_accounts_v1';
+const REMEMBER_KEY = 'muhsin_ide_remember_user_v1';
+
+function show(id, push = true) {
+  if (autoLoginTimer && id !== 'login') {
+    clearTimeout(autoLoginTimer);
+    autoLoginTimer = null;
+    $('autoLoginBanner').style.display = 'none';
+  }
+  if (push && currentPage !== id) historyPages.push(currentPage);
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  $(id).classList.add('active');
+  currentPage = id;
+  $('backBtn').style.display = ['login', 'home'].includes(id) ? 'none' : 'inline-flex';
+  $('accountTopBtn').style.display = ['login', 'register', 'forgot'].includes(id) ? 'none' : 'inline-flex';
+  if (id === 'home') updateHome();
+  if (id === 'editor') refreshEditorStatus();
+  if (id === 'account') $('accountName').textContent = activeUser || '—';
+}
+
+function goBack() {
+  const prev = historyPages.pop() || (activeUser ? 'home' : 'login');
+  show(prev, false);
+}
+
+function toggleTheme() {
+  document.body.classList.toggle('light');
+  const isLight = document.body.classList.contains('light');
+  localStorage.setItem('muhsin_ide_light', isLight ? '1' : '0');
+  $('themeBtn').textContent = isLight ? '🌙' : '☀️';
+}
+if (localStorage.getItem('muhsin_ide_light') === '1') {
+  document.body.classList.add('light');
+  $('themeBtn').textContent = '🌙';
+}
+
+/* Accounts & Crypto */
+function getAccounts() {
+  try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}'); }
+  catch { return {}; }
+}
+function saveAccounts(obj) {
+  localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(obj));
+}
+function randomBytes(n) {
+  const a = new Uint8Array(n);
+  crypto.getRandomValues(a);
+  return a;
+}
+function toHex(bytes) {
+  return [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function randomRecoveryCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const b = randomBytes(12);
+  let out = '';
+  for (let i = 0; i < 12; i++) out += chars[b[i] % chars.length];
+  return out.slice(0, 4) + '-' + out.slice(4, 8) + '-' + out.slice(8, 12);
+}
+
+async function deriveHash(value, saltHex) {
+  if (window.crypto && crypto.subtle) {
+    const enc = new TextEncoder();
+    const salt = Uint8Array.from(saltHex.match(/.{2}/g).map(x => parseInt(x, 16)));
+    const key = await crypto.subtle.importKey('raw', enc.encode(value), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, key, 256);
+    return toHex(new Uint8Array(bits));
+  }
+  // Pure-JS fallback for non-secure file:// contexts on older mobile webviews
+  let h = 2166136261;
+  const input = saltHex + ':' + value;
+  for (let r = 0; r < 2000; r++) {
+    for (let i = 0; i < input.length; i++) {
+      h ^= input.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+  }
+  return 'fb_' + (h >>> 0).toString(16).padStart(8, '0');
+}
+
+async function register() {
+  const u = $('regUser').value.trim();
+  const p = $('regPass').value;
+  if (!u || p.length < 8) {
+    msg('regMsg', 'Kullanıcı adı gir ve en az 8 karakterli bir şifre belirle.', 'err');
+    return;
+  }
+  const accounts = getAccounts();
+  if (accounts[u]) {
+    msg('regMsg', 'Bu kullanıcı adı zaten kayıtlı.', 'err');
+    return;
+  }
+  const passSalt = toHex(randomBytes(16));
+  const recovery = randomRecoveryCode();
+  const recoverySalt = toHex(randomBytes(16));
+  const passHash = await deriveHash(p, passSalt);
+  const recoveryHash = await deriveHash(recovery, recoverySalt);
+  accounts[u] = { username: u, passSalt, passHash, recoverySalt, recoveryHash };
+  saveAccounts(accounts);
+  recoveryCodeOnce = recovery;
+  $('recoveryCodeShown').textContent = recovery;
+  $('recoveryBox').style.display = 'block';
+  msg('regMsg', 'Hesap oluşturuldu! Kurtarma kodunu kaydettikten sonra giriş yapabilirsin.', 'ok');
+  $('regPass').value = '';
+  $('loginUser').value = u;
+}
+
+async function login() {
+  const u = $('loginUser').value.trim();
+  const p = $('loginPass').value;
+  const accounts = getAccounts();
+  const a = accounts[u];
+  if (!a) {
+    msg('loginMsg', 'Hesap bulunamadı. Önce Üye Ol bölümünden hesap oluştur.', 'err');
+    return;
+  }
+  const hash = await deriveHash(p, a.passSalt);
+  if (hash !== a.passHash) {
+    msg('loginMsg', 'Kullanıcı adı veya şifre hatalı.', 'err');
+    return;
+  }
+  activeUser = u;
+  sessionStorage.setItem('muhsin_ide_active', u);
+  localStorage.setItem('muhsin_ide_last_user', u);
+  if ($('remember').checked) {
+    localStorage.setItem(REMEMBER_KEY, u);
+  } else {
+    localStorage.removeItem(REMEMBER_KEY);
+  }
+  $('loginPass').value = '';
+  $('loginMsg').style.display = 'none';
+  historyPages = [];
+  show('home', false);
+}
+
+async function resetPassword() {
+  const u = $('resetUser').value.trim();
+  const code = $('resetCode').value.trim().toUpperCase();
+  const p = $('resetPass').value;
+  const accounts = getAccounts();
+  const a = accounts[u];
+  if (!a) { msg('resetMsg', 'Kayıtlı kullanıcı bulunamadı.', 'err'); return; }
+  if (!code || p.length < 8) { msg('resetMsg', 'Kurtarma kodunu gir ve en az 8 karakterli yeni şifre belirle.', 'err'); return; }
+  const codeHash = await deriveHash(code, a.recoverySalt);
+  if (codeHash !== a.recoveryHash) { msg('resetMsg', 'Kurtarma kodu hatalı.', 'err'); return; }
+  const newRecovery = randomRecoveryCode();
+  const passSalt = toHex(randomBytes(16));
+  const recoverySalt = toHex(randomBytes(16));
+  a.passSalt = passSalt;
+  a.passHash = await deriveHash(p, passSalt);
+  a.recoverySalt = recoverySalt;
+  a.recoveryHash = await deriveHash(newRecovery, recoverySalt);
+  accounts[u] = a;
+  saveAccounts(accounts);
+  recoveryCodeOnce = newRecovery;
+  msg('resetMsg', 'Şifren yenilendi! Yeni kurtarma kodunu şimdi kaydet: ' + newRecovery, 'ok');
+  $('resetPass').value = '';
+  $('resetCode').value = '';
+}
+
+function copyRecovery() {
+  if (recoveryCodeOnce && navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(recoveryCodeOnce).then(() => alert('Kurtarma kodu kopyalandı.'));
+  } else {
+    alert('Kurtarma kodun: ' + recoveryCodeOnce);
+  }
+}
+
+function logout() {
+  activeUser = null;
+  sessionStorage.removeItem('muhsin_ide_active');
+  localStorage.removeItem(REMEMBER_KEY);
+  $('remember').checked = false;
+  $('loginPass').value = '';
+  historyPages = [];
+  show('login', false);
+}
+
+/* Online / Offline Auto-Detection & Home */
+let otgReady = false;
+let otgGranted = false;
+let serialMonitorOpen = false;
+let currentOnline = navigator.onLine;
+
+document.addEventListener('deviceready', () => {
+  otgReady = !!(window.serial);
+  updateNetworkMode();
+  updateOtgStatusUI();
+}, false);
+
+function updateOtgStatusUI() {
+  const pill = $('homeOtgPill');
+  const detail = $('homeOtgDetail');
+  const badge = $('editorPortBadge');
+  const hasPlugin = !!(window.serial);
+
+  if (otgGranted) {
+    if (pill) {
+      pill.textContent = '🔌 OTG: BAĞLI';
+      pill.className = 'status-pill online';
+    }
+    if (detail) {
+      detail.textContent = '🟢 OTG Durumu: Arduino Uno R3 bağlı ve kullanıma hazır';
+      detail.style.color = 'var(--accent)';
+    }
+    if (badge) badge.textContent = '🔌 OTG: Bağlı';
+  } else if (hasPlugin) {
+    if (pill) {
+      pill.textContent = '🔌 OTG: HAZIR';
+      pill.className = 'status-pill offline';
+    }
+    if (detail) {
+      detail.textContent = '🔌 OTG Durumu: Kablo takıldığında otomatik algılanır';
+      detail.style.color = 'var(--muted)';
+    }
+    if (badge) badge.textContent = '🔌 OTG: Otomatik';
+  } else {
+    if (pill) {
+      pill.textContent = '🔌 OTG: BEKLENİYOR';
+      pill.className = 'status-pill offline';
+    }
+    if (detail) {
+      detail.textContent = '🔌 OTG Durumu: Android APK içinde USB OTG kablosu ile aktif olur';
+      detail.style.color = 'var(--muted)';
+    }
+    if (badge) badge.textContent = '🔌 OTG: Otomatik';
+  }
+}
+
+window.addEventListener('online', updateNetworkMode);
+window.addEventListener('offline', updateNetworkMode);
+
+function updateNetworkMode() {
+  currentOnline = navigator.onLine;
+  const pill = $('netStatusPill');
+  const aiTile = $('aiHomeTile');
+  const cEl = $('compilerStatus');
+  if (pill) {
+    pill.textContent = currentOnline ? '● ÇEVRİMİÇİ' : '● ÇEVRİMDIŞI';
+    pill.className = 'status-pill ' + (currentOnline ? 'online' : 'offline');
+  }
+  if (aiTile) {
+    aiTile.style.display = currentOnline ? '' : 'none';
+  }
+  if (cEl) {
+    cEl.textContent = currentOnline
+      ? '🟢 Çevrimiçi Ortam · Kod Doğrulama & OTG Hazır'
+      : '⚪ Çevrimdışı Ortam · Yerel Editör & OTG Hazır';
+    cEl.style.color = currentOnline ? 'var(--accent)' : 'var(--muted)';
+  }
+}
+
+function welcomeSeenKey() {
+  return 'muhsin_ide_welcome_seen_v7_' + (activeUser || 'guest');
+}
+function maybeShowWelcomeModal() {
+  if (!activeUser) return;
+  if (!localStorage.getItem(welcomeSeenKey())) {
+    $('welcomeModal').classList.add('open');
+  }
+}
+function closeWelcomeModal() {
+  if (activeUser) localStorage.setItem(welcomeSeenKey(), '1');
+  $('welcomeModal').classList.remove('open');
+}
+
+function updateHome() {
+  $('welcomeTitle').textContent = (activeUser || 'Kullanıcı') + ', Merhaba! 👋';
+  $('projectCountLabel').textContent = getProjects().length + ' kayıtlı proje';
+  $('photoCountLabel').textContent = getPhotos().length + ' devre fotoğrafı';
+  const customCount = getCustomLibs().length;
+  if ($('libCountLabel')) $('libCountLabel').textContent = `${BUILTIN_LIBS.length + customCount} kütüphane (${customCount} harici)`;
+  updateNetworkMode();
+  updateOtgStatusUI();
+  maybeShowWelcomeModal();
+}
+function saveBoard() {
+  localStorage.setItem('muhsin_ide_board', $('boardSelect').value);
+}
+
+function ensureOtgPermission() {
+  return new Promise((resolve, reject) => {
+    if (!window.serial) {
+      otgGranted = false;
+      updateOtgStatusUI();
+      return reject(new Error('USB OTG yalnızca telefona kurulu Android APK içinde çalışır.'));
+    }
+    if (otgGranted) {
+      updateOtgStatusUI();
+      return resolve(true);
+    }
+    window.serial.requestPermission(
+      () => { otgGranted = true; updateOtgStatusUI(); resolve(true); },
+      () => {
+        window.serial.requestPermission(
+          { vid: '1a86', pid: '7523', driver: 'Ch34xSerialDriver' },
+          () => { otgGranted = true; updateOtgStatusUI(); resolve(true); },
+          err => {
+            otgGranted = false;
+            updateOtgStatusUI();
+            reject(new Error('USB OTG izni alınamadı: ' + (err || 'Kabloyu kontrol et.')));
+          }
+        );
+      }
+    );
+  });
+}
+
+/* Projects (Scoped per Account) */
+function projPrefix() {
+  return 'muhsin_proj_' + (activeUser || 'guest') + '_';
+}
+function storageKey(name) {
+  return projPrefix() + name.replace(/[^a-zA-Z0-9_-]/g, '_');
+}
+function newProject() {
+  $('projectName').value = 'Yeni_Proje';
+  $('code').value = starter;
+  undoStack = [starter];
+  $('editorMsg').style.display = 'none';
+  updateLines();
+  show('editor');
+}
+function saveProject() {
+  const n = $('projectName').value.trim() || 'Yeni_Proje';
+  $('projectName').value = n;
+  const obj = { name: n, code: $('code').value, updated: new Date().toISOString() };
+  localStorage.setItem(storageKey(n), JSON.stringify(obj));
+  msg('editorMsg', '“' + n + '” hesabına kaydedildi.', 'ok');
+}
+function getProjects() {
+  const pref = projPrefix();
+  return Object.keys(localStorage)
+    .filter(k => k.startsWith(pref))
+    .map(k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } })
+    .filter(Boolean)
+    .sort((a, b) => b.updated.localeCompare(a.updated));
+}
+function openProjectsPage() {
+  renderProjects();
+  show('projects');
+}
+function renderProjects() {
+  const list = getProjects();
+  $('projectList').innerHTML = list.length
+    ? list.map((p, i) => `
+      <div class="project-item">
+        <div class="thumb">📄</div>
+        <div style="flex:1;min-width:0">
+          <b>${escapeHtml(p.name)}</b>
+          <div class="small muted">Arduino Uno R3 · .ino</div>
+        </div>
+        <button class="secondary" onclick="openProject(${i})">Aç</button>
+        <button class="danger-btn" style="padding:10px 12px" onclick="deleteProject(${i})">Sil</button>
+      </div>`).join('')
+    : '<div class="card"><p class="muted" style="margin:0">Henüz kayıtlı proje yok. Yeni Kod Yaz diyerek başlayabilirsin.</p></div>';
+}
+function openProject(i) {
+  const p = getProjects()[i];
+  if (!p) return;
+  $('projectName').value = p.name;
+  $('code').value = p.code;
+  undoStack = [p.code];
+  $('editorMsg').style.display = 'none';
+  updateLines();
+  show('editor');
+}
+function deleteProject(i) {
+  const p = getProjects()[i];
+  if (!p || !confirm('“' + p.name + '” silinsin mi?')) return;
+  localStorage.removeItem(storageKey(p.name));
+  renderProjects();
+}
+
+/* Editor helpers */
+function updateLines() {
+  const n = $('code').value.split('\n').length;
+  $('lineNums').textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n');
+  $('lineCount').textContent = n + ' satır';
+}
+$('code').value = starter;
+$('code').addEventListener('input', () => {
+  undoStack.push($('code').value);
+  if (undoStack.length > 40) undoStack.shift();
+  updateLines();
+});
+$('code').addEventListener('scroll', () => { $('lineNums').scrollTop = $('code').scrollTop; });
+$('code').addEventListener('keydown', e => {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const s = $('code').selectionStart, end = $('code').selectionEnd;
+    $('code').value = $('code').value.substring(0, s) + '  ' + $('code').value.substring(end);
+    $('code').selectionStart = $('code').selectionEnd = s + 2;
+    updateLines();
+  }
+});
+function undoCode() {
+  if (undoStack.length > 1) {
+    undoStack.pop();
+    $('code').value = undoStack[undoStack.length - 1];
+    updateLines();
+  } else {
+    msg('editorMsg', 'Geri alınacak değişiklik yok.', '');
+  }
+}
+function refreshEditorStatus() {
+  updateNetworkMode();
+}
+
+let loadedHexText = null;
+let loadedHexName = '';
+
+function handleInoSelect(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    if (/\.hex$/i.test(f.name)) {
+      try {
+        const parsed = parseIntelHex(r.result);
+        loadedHexText = r.result;
+        loadedHexName = f.name;
+        msg('editorMsg', `✅ “${f.name}” (${parsed.byteLength} bayt) OTG ile doğrudan yüklemeye hazır!`, 'ok');
+      } catch (err) {
+        msg('editorMsg', 'HEX dosyası geçersiz: ' + err.message, 'err');
+      }
+      return;
+    }
+    loadedHexText = null;
+    loadedHexName = '';
+    $('code').value = r.result;
+    const baseName = f.name.replace(/\.(ino|txt|cpp|h)$/i, '');
+    $('projectName').value = baseName || 'Yeni_Proje';
+    updateLines();
+    msg('editorMsg', `✅ “${f.name}” editöre yüklendi.`, 'ok');
+  };
+  r.readAsText(f);
+  e.target.value = '';
+}
+
+/* Full Line-by-Line Arduino C++ Static Analyzer, Online G++ Check & Auto-Fixer */
+const ARDUINO_TYPES = new Set([
+  'void','int','long','short','float','double','bool','boolean','byte','char','String','word',
+  'size_t','uint8_t','uint16_t','uint32_t','int8_t','int16_t','int32_t','unsigned','signed',
+  'const','static','volatile','auto','struct','enum','class','Servo','LiquidCrystal','SoftwareSerial','DHT'
+]);
+const ARDUINO_KEYWORDS = new Set([
+  'if','else','for','while','do','switch','case','default','break','continue','return','goto',
+  'sizeof','true','false','NULL','nullptr','new','delete'
+]);
+const ARDUINO_BUILTINS = new Set([
+  'setup','loop','pinMode','digitalWrite','digitalRead','analogRead','analogWrite','analogReference',
+  'tone','noTone','shiftOut','shiftIn','pulseIn','pulseInLong','millis','micros','delay','delayMicroseconds',
+  'min','max','abs','constrain','map','pow','sq','sqrt','sin','cos','tan','randomSeed','random',
+  'lowByte','highByte','bitRead','bitWrite','bitSet','bitClear','bit','attachInterrupt','detachInterrupt',
+  'interrupts','noInterrupts','digitalPinToInterrupt','Serial','Wire','SPI','EEPROM','Servo',
+  'LiquidCrystal','SoftwareSerial','DHT','HIGH','LOW','INPUT','OUTPUT','INPUT_PULLUP','LED_BUILTIN',
+  'A0','A1','A2','A3','A4','A5','A6','A7','HEX','DEC','OCT','BIN','RISING','FALLING','CHANGE',
+  'PI','HALF_PI','TWO_PI','DEG_TO_RAD','RAD_TO_DEG','DHT11','DHT22'
+]);
+
+const ARDUINO_ARG_COUNTS = {
+  pinMode: [2],
+  digitalWrite: [2],
+  digitalRead: [1],
+  analogWrite: [2],
+  analogRead: [1],
+  delay: [1],
+  delayMicroseconds: [1],
+  pulseIn: [2, 3],
+  map: [5],
+  constrain: [3]
+};
+
+function countTopLevelArgs(argStr) {
+  const s = argStr.trim();
+  if (!s) return 0;
+  let count = 1, depth = 0, inStr = false, inChar = false;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (!inChar && ch === '"' && s[i - 1] !== '\\') inStr = !inStr;
+    else if (!inStr && ch === "'" && s[i - 1] !== '\\') inChar = !inChar;
+    else if (!inStr && !inChar) {
+      if (ch === '(' || ch === '[' || ch === '{') depth++;
+      else if (ch === ')' || ch === ']' || ch === '}') depth--;
+      else if (ch === ',' && depth === 0) count++;
+    }
+  }
+  return count;
+}
+
+function collectDeclaredSymbols(code) {
+  const syms = new Set(ARDUINO_BUILTINS);
+  // #define NAME
+  for (const m of code.matchAll(/^\s*#define\s+([A-Za-z_]\w*)/gm)) syms.add(m[1]);
+  // Type varName (including const/unsigned/static prefixes, arrays, pointers, class instances)
+  const declRe = /\b(?:(?:const|static|volatile|unsigned|signed)\s+)*(?:void|int|long|short|float|double|bool|boolean|byte|char|String|word|size_t|u?int(?:8|16|32)_t|Servo|LiquidCrystal|SoftwareSerial|DHT)\s+[*&]?\s*([A-Za-z_]\w*)/g;
+  for (const m of code.matchAll(declRe)) syms.add(m[1]);
+  // Multiple variables on same line: int a = 1, b = 2;
+  const multiRe = /\b(?:int|long|float|double|bool|boolean|byte|char|String)\s+([^;{}\n]+)/g;
+  for (const m of code.matchAll(multiRe)) {
+    m[1].split(',').forEach(part => {
+      const id = part.trim().match(/^([A-Za-z_]\w*)/);
+      if (id) syms.add(id[1]);
+    });
+  }
+  return syms;
+}
+
+function isValidStatementCandidate(t) {
+  if (!t) return false;
+  if (/^(?:(?:const|static|volatile|unsigned|signed)\s+)*(?:void|int|long|short|float|double|bool|boolean|byte|char|String|word|size_t|u?int(?:8|16|32)_t|Servo|LiquidCrystal|SoftwareSerial|DHT)\s+[A-Za-z_]\w*/.test(t)) return true;
+  if (/^(return|break|continue)\b/.test(t)) return true;
+  if (/^[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*\s*\([^)]*\)\s*$/.test(t)) return true;
+  if (/^[A-Za-z_]\w*(?:\[[^\]]*\])?(?:\.[A-Za-z_]\w*)*\s*(?:\+\+|--|\+=|-=|\*=|\/=|%=|=)/.test(t)) return true;
+  if (/^(?:\+\+|--)\s*[A-Za-z_]\w*/.test(t)) return true;
+  return false;
+}
+
+function fullArduinoAnalyze(code) {
+  const lines = code.split(/\r?\n/);
+  const errors = [];
+  const warnings = [];
+  const declared = collectDeclaredSymbols(code);
+
+  let brace = 0, paren = 0, bracket = 0;
+  let inBlockComment = false;
+  let hasSetup = false, hasLoop = false;
+
+  const typoMap = {
+    'digitalwrite': 'digitalWrite',
+    'digitalread': 'digitalRead',
+    'analogwrite': 'analogWrite',
+    'analogread': 'analogRead',
+    'pinmode': 'pinMode',
+    'serial.begin': 'Serial.begin',
+    'serial.print': 'Serial.print',
+    'serial.println': 'Serial.println',
+    'serial.available': 'Serial.available',
+    'serial.read': 'Serial.read',
+    'Delay': 'delay',
+    'DELAY': 'delay'
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const ln = i + 1;
+    const raw = lines[i];
+    const lineStartDepth = brace;
+
+    let clean = '';
+    let inStr = false, inChar = false;
+    for (let j = 0; j < raw.length; j++) {
+      const ch = raw[j], next = raw[j + 1];
+      if (inBlockComment) {
+        if (ch === '*' && next === '/') { inBlockComment = false; j++; }
+        continue;
+      }
+      if (!inStr && !inChar && ch === '/' && next === '*') { inBlockComment = true; j++; continue; }
+      if (!inStr && !inChar && ch === '/' && next === '/') break;
+      if (!inChar && ch === '"' && raw[j - 1] !== '\\') inStr = !inStr;
+      if (!inStr && ch === "'" && raw[j - 1] !== '\\') inChar = !inChar;
+      if (!inStr && !inChar) {
+        if (ch === '{') brace++;
+        else if (ch === '}') {
+          brace--;
+          if (brace < 0) {
+            errors.push({ line: ln, msg: `Satır ${ln}: Fazladan '}' süslü parantezi var.` });
+            brace = 0;
+          }
+        }
+        else if (ch === '(') paren++;
+        else if (ch === ')') {
+          paren--;
+          if (paren < 0) {
+            errors.push({ line: ln, msg: `Satır ${ln}: Fazladan ')' parantezi var.` });
+            paren = 0;
+          }
+        }
+        else if (ch === '[') bracket++;
+        else if (ch === ']') {
+          bracket--;
+          if (bracket < 0) {
+            errors.push({ line: ln, msg: `Satır ${ln}: Fazladan ']' köşeli parantezi var.` });
+            bracket = 0;
+          }
+        }
+      }
+      clean += ch;
+    }
+
+    if (inStr) errors.push({ line: ln, msg: `Satır ${ln}: Kapatılmamış çift tırnak (") var.` });
+    if (inChar) errors.push({ line: ln, msg: `Satır ${ln}: Kapatılmamış tek tırnak (') var.` });
+
+    const trimmed = clean.trim();
+    if (!trimmed || trimmed === '{' || trimmed === '}' || trimmed === '};') continue;
+
+    if (/\bvoid\s+setup\s*\(/.test(trimmed)) hasSetup = true;
+    if (/\bvoid\s+loop\s*\(/.test(trimmed)) hasLoop = true;
+    if (/\bvoid\s+Setup\s*\(/.test(trimmed)) errors.push({ line: ln, msg: `Satır ${ln}: 'Setup' küçük harfle 'setup' yazılmalıdır.` });
+    if (/\bvoid\s+Loop\s*\(/.test(trimmed)) errors.push({ line: ln, msg: `Satır ${ln}: 'Loop' küçük harfle 'loop' yazılmalıdır.` });
+
+    // Typo checks
+    let hadTypo = false;
+    for (const [wrong, right] of Object.entries(typoMap)) {
+      const re = new RegExp('\\b' + wrong.replace('.', '\\.') + '\\b');
+      if (re.test(trimmed)) {
+        errors.push({ line: ln, msg: `Satır ${ln}: Yazım hatası -> '${wrong}' yerine '${right}' kullanılmalı.` });
+        hadTypo = true;
+      }
+    }
+
+    // if (x = 5) warning
+    if (/\bif\s*\([^)]*[^=!<>]=[^=][^)]*\)/.test(trimmed)) {
+      warnings.push({ line: ln, msg: `Satır ${ln}: if içinde '=' (atama) yerine '==' (karşılaştırma) mı demek istedin?` });
+    }
+
+    const isPreprocessor = trimmed.startsWith('#');
+    if (isPreprocessor) continue;
+
+    const isControl = /^(if|else|for|while|switch|case|default|do|struct|class|enum)\b/.test(trimmed);
+    const isFuncDecl = /^(?:(?:static|inline|unsigned|signed|const)\s+)*(?:void|int|long|short|float|double|bool|boolean|byte|char|String|word|u?int(?:8|16|32)_t)\s+[A-Za-z_]\w*\s*\([^;]*\)\s*\{?\s*$/.test(trimmed);
+    const isVarDecl = /^(?:(?:const|static|volatile|unsigned|signed)\s+)*(?:int|long|short|float|double|bool|boolean|byte|char|String|word|size_t|u?int(?:8|16|32)_t|Servo|LiquidCrystal|SoftwareSerial|DHT)\s+/.test(trimmed);
+
+    const noSemi = trimmed.replace(/;\s*$/, '').trim();
+    const hasSemi = /;\s*$/.test(trimmed);
+    const endsBlock = /[{}:,\\]\s*$/.test(trimmed);
+
+    // Check if it's a valid C++ statement or random/invalid text (like "merhaba")
+    if (!isControl && !isFuncDecl && !isVarDecl && !endsBlock) {
+      const callMatch = noSemi.match(/^([A-Za-z_]\w*)(?:\.([A-Za-z_]\w*))?\s*\((.*)\)$/);
+      const assignMatch = noSemi.match(/^([A-Za-z_]\w*)(?:\[[^\]]*\])?(?:\.[A-Za-z_]\w*)?\s*(?:\+\+|--|\+=|-=|\*=|\/=|%=|=)/);
+      const jumpMatch = /^(return|break|continue)\b/.test(noSemi);
+
+      if (callMatch) {
+        const objOrFn = callMatch[1];
+        const method = callMatch[2];
+        const argsStr = callMatch[3];
+        if (!hadTypo && !declared.has(objOrFn)) {
+          errors.push({ line: ln, msg: `Satır ${ln}: Tanımlanmamış fonksiyon veya nesne: '${objOrFn}'.` });
+        } else if (!method && ARDUINO_ARG_COUNTS[objOrFn]) {
+          const cnt = countTopLevelArgs(argsStr);
+          if (!ARDUINO_ARG_COUNTS[objOrFn].includes(cnt)) {
+            errors.push({ line: ln, msg: `Satır ${ln}: '${objOrFn}()' fonksiyonu ${ARDUINO_ARG_COUNTS[objOrFn].join(' veya ')} parametre bekler (${cnt} verildi).` });
+          }
+        }
+        if (lineStartDepth === 0 && !isVarDecl) {
+          errors.push({ line: ln, msg: `Satır ${ln}: '${objOrFn}(...)' komutu setup() veya loop() fonksiyonunun içinde yazılmalıdır.` });
+        }
+        if (!hasSemi) {
+          errors.push({ line: ln, msg: `Satır ${ln}: Satır sonunda noktalı virgül (;) eksik.` });
+        }
+      } else if (assignMatch) {
+        const varName = assignMatch[1];
+        if (!declared.has(varName)) {
+          errors.push({ line: ln, msg: `Satır ${ln}: Tanımlanmamış değişken: '${varName}' (Önce 'int ${varName};' gibi tanımlamalısın).` });
+        }
+        if (lineStartDepth === 0) {
+          errors.push({ line: ln, msg: `Satır ${ln}: '${varName}' ataması setup() veya loop() içinde yapılmalıdır.` });
+        }
+        if (!hasSemi) {
+          errors.push({ line: ln, msg: `Satır ${ln}: Satır sonunda noktalı virgül (;) eksik.` });
+        }
+      } else if (jumpMatch) {
+        if (!hasSemi) {
+          errors.push({ line: ln, msg: `Satır ${ln}: Satır sonunda noktalı virgül (;) eksik.` });
+        }
+      } else {
+        // Not a valid C++ statement at all (e.g. "merhaba", "selam dünya", random text)
+        const preview = noSemi.length > 32 ? noSemi.slice(0, 32) + '...' : noSemi;
+        errors.push({ line: ln, msg: `Satır ${ln}: Geçersiz komut veya tanımlanmamış ifade: '${preview}' (Geçerli bir Arduino C++ kodu değil).` });
+      }
+    } else if (isVarDecl && !endsBlock && !hasSemi) {
+      errors.push({ line: ln, msg: `Satır ${ln}: Değişken tanımının sonunda noktalı virgül (;) eksik.` });
+    }
+  }
+
+  if (inBlockComment) errors.push({ line: lines.length, msg: `Kapatılmamış blok yorum (/* ... */) var.` });
+  if (brace > 0) errors.push({ line: lines.length, msg: `${brace} adet '}' süslü parantez kapatılmamış.` });
+  if (paren > 0) errors.push({ line: lines.length, msg: `${paren} adet ')' parantez kapatılmamış.` });
+  if (bracket > 0) errors.push({ line: lines.length, msg: `${bracket} adet ']' köşeli parantez kapatılmamış.` });
+  if (!hasSetup) errors.push({ line: 1, msg: `Zorunlu 'void setup()' fonksiyonu eksik.` });
+  if (!hasLoop) errors.push({ line: 1, msg: `Zorunlu 'void loop()' fonksiyonu eksik.` });
+
+  // Library include checks
+  if (/\bServo\b/.test(code) && !/#include\s*<Servo\.h>/.test(code)) {
+    errors.push({ line: 1, msg: `Servo kullanılmış ama '#include <Servo.h>' eklenmemiş.` });
+  }
+  if (/\bWire\./.test(code) && !/#include\s*<Wire\.h>/.test(code)) {
+    errors.push({ line: 1, msg: `Wire kullanılmış ama '#include <Wire.h>' eklenmemiş.` });
+  }
+  if (/\bLiquidCrystal\b/.test(code) && !/#include\s*<LiquidCrystal\.h>/.test(code)) {
+    errors.push({ line: 1, msg: `LiquidCrystal kullanılmış ama '#include <LiquidCrystal.h>' eklenmemiş.` });
+  }
+  if (/\bDHT\b/.test(code) && !/#include\s*<DHT\.h>/.test(code)) {
+    errors.push({ line: 1, msg: `DHT kullanılmış ama '#include <DHT.h>' eklenmemiş.` });
+  }
+
+  return { errors, warnings };
+}
+
+function autoFixArduinoCode(code) {
+  let fixed = code;
+  const replacements = [
+    [/\bvoid\s+Setup\s*\(/g, 'void setup('],
+    [/\bvoid\s+Loop\s*\(/g, 'void loop('],
+    [/\bdigitalwrite\b/g, 'digitalWrite'],
+    [/\bdigitalread\b/g, 'digitalRead'],
+    [/\banalogwrite\b/g, 'analogWrite'],
+    [/\banalogread\b/g, 'analogRead'],
+    [/\bpinmode\b/g, 'pinMode'],
+    [/\bserial\.begin\b/g, 'Serial.begin'],
+    [/\bserial\.print\b/g, 'Serial.print'],
+    [/\bserial\.println\b/g, 'Serial.println'],
+    [/\bserial\.available\b/g, 'Serial.available'],
+    [/\bserial\.read\b/g, 'Serial.read'],
+    [/\bDelay\b/g, 'delay'],
+    [/\bDELAY\b/g, 'delay']
+  ];
+  for (const [re, rep] of replacements) fixed = fixed.replace(re, rep);
+
+  if (/\bServo\b/.test(fixed) && !/#include\s*<Servo\.h>/.test(fixed)) fixed = '#include <Servo.h>\n' + fixed;
+  if (/\bWire\./.test(fixed) && !/#include\s*<Wire\.h>/.test(fixed)) fixed = '#include <Wire.h>\n' + fixed;
+  if (/\bLiquidCrystal\b/.test(fixed) && !/#include\s*<LiquidCrystal\.h>/.test(fixed)) fixed = '#include <LiquidCrystal.h>\n' + fixed;
+  if (/\bDHT\b/.test(fixed) && !/#include\s*<DHT\.h>/.test(fixed)) fixed = '#include <DHT.h>\n' + fixed;
+
+  const lines = fixed.split(/\r?\n/);
+  let brace = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i];
+    const commentIdx = raw.indexOf('//');
+    const codePart = (commentIdx >= 0 ? raw.slice(0, commentIdx) : raw);
+    const commentPart = (commentIdx >= 0 ? raw.slice(commentIdx) : '');
+    const t = codePart.trim();
+    if (t) {
+      for (const ch of t) { if (ch === '{') brace++; else if (ch === '}') brace--; }
+      const endsSafe = /[;{}:\,\\]$/.test(t);
+      // Only add semicolon if it actually looks like a valid C++ statement
+      if (!endsSafe && isValidStatementCandidate(t)) {
+        lines[i] = codePart.replace(/\s*$/, '') + ';' + (commentPart ? ' ' + commentPart : '');
+      }
+    }
+  }
+  fixed = lines.join('\n');
+  while (brace > 0) { fixed += '\n}'; brace--; }
+  if (!/\bvoid\s+setup\s*\(/.test(fixed)) fixed += '\n\nvoid setup() {\n}\n';
+  if (!/\bvoid\s+loop\s*\(/.test(fixed)) fixed += '\nvoid loop() {\n}\n';
+  return fixed;
+}
+
+/* Online Real C++ Compiler Check (Wandbox GCC -fsyntax-only with Arduino Uno R3 Header Shim) */
+const ARDUINO_SHIM_HEADER = [
+  '#include <stdint.h>',
+  '#include <math.h>',
+  '#include <string>',
+  'typedef uint8_t byte; typedef uint16_t word; typedef bool boolean;',
+  'using String = std::string;',
+  'enum { LOW=0, HIGH=1, INPUT=0, OUTPUT=1, INPUT_PULLUP=2, LED_BUILTIN=13, A0=14, A1=15, A2=16, A3=17, A4=18, A5=19, HEX=16, DEC=10, OCT=8, BIN=2, RISING=3, FALLING=2, CHANGE=1, DHT11=11, DHT22=22 };',
+  'void pinMode(int, int); void digitalWrite(int, int); int digitalRead(int);',
+  'int analogRead(int); void analogWrite(int, int); void delay(unsigned long); void delayMicroseconds(unsigned int);',
+  'unsigned long millis(); unsigned long micros(); unsigned long pulseIn(int, int, unsigned long=1000000);',
+  'void tone(int, unsigned int, unsigned long=0); void noTone(int);',
+  'long map(long,long,long,long,long); long random(long,long=0); void randomSeed(unsigned long);',
+  'template<typename T> T constrain(T x, T a, T b){ return x<a?a:(x>b?b:x); }',
+  'struct _Ser { void begin(long){} template<typename T> void print(T, int=10){} template<typename T> void println(T, int=10){} void println(){} int available(){return 0;} int read(){return -1;} } Serial;',
+  'struct _Wire { void begin(){} void beginTransmission(int){} int endTransmission(){return 0;} int requestFrom(int,int){return 0;} int read(){return 0;} void write(int){} } Wire;',
+  'struct Servo { void attach(int){} void write(int){} int read(){return 0;} void detach(){} };',
+  'struct LiquidCrystal { LiquidCrystal(int,int,int,int,int,int){} void begin(int,int){} void setCursor(int,int){} template<typename T> void print(T){} void clear(){} };',
+  'struct DHT { DHT(int,int){} void begin(){} float readHumidity(){return 0;} float readTemperature(){return 0;} };',
+  'void setup(); void loop();',
+  'int main(){ setup(); loop(); return 0; }'
+].join('\n') + '\n';
+
+async function onlineCppVerify(userCode) {
+  if (!navigator.onLine) return null;
+  // Strip #include <Arduino/Servo/Wire/LiquidCrystal/DHT/EEPROM/SPI/SoftwareSerial> since shim defines them
+  const cleanedUser = userCode.replace(/^\s*#include\s*[<"](?:Arduino|Servo|Wire|LiquidCrystal|DHT|EEPROM|SPI|SoftwareSerial)\.h[>"]/gm, '// $&');
+  const shimLines = ARDUINO_SHIM_HEADER.split('\n').length - 1;
+  const fullSource = ARDUINO_SHIM_HEADER + cleanedUser;
+
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 6500);
+  try {
+    const res = await fetch('https://wandbox.org/api/compile.json', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: ctrl.signal,
+      body: JSON.stringify({
+        compiler: 'gcc-head',
+        code: fullSource,
+        'compiler-option-raw': '-fsyntax-only\n-Wno-unused-variable\n-Wno-return-type'
+      })
+    });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const data = await res.json();
+    const rawErr = (data.compiler_error || data.compiler_message || '').trim();
+    if (String(data.status) === '0' && !rawErr) {
+      return { ok: true, errors: [] };
+    }
+    // Parse GCC error lines and shift line numbers back to user code
+    const parsed = [];
+    for (const line of rawErr.split('\n')) {
+      const m = line.match(/prog\.cc:(\d+):\d+:\s*(error|fatal error):\s*(.+)/);
+      if (m) {
+        const userLine = Math.max(1, parseInt(m[1], 10) - shimLines);
+        parsed.push(`• Satır ${userLine}: ${m[3]}`);
+      }
+    }
+    if (parsed.length) return { ok: false, errors: parsed.slice(0, 8) };
+    if (String(data.status) === '0') return { ok: true, errors: [] };
+    return null;
+  } catch {
+    clearTimeout(timer);
+    return null;
+  }
+}
+
+async function compileCode() {
+  const code = $('code').value;
+  const { errors, warnings } = fullArduinoAnalyze(code);
+  if (errors.length) {
+    const out = errors.map(e => '• ' + e.msg).join('\n');
+    msg('editorMsg', `Kod Analizi (${errors.length} hata bulundu):\n${out}`, 'err');
+    return false;
+  }
+
+  // If online, also verify with real GCC C++ compiler over the internet
+  if (navigator.onLine) {
+    msg('editorMsg', '🌐 Çevrimiçi C++ derleyici ile kontrol ediliyor...', '');
+    const onlineRes = await onlineCppVerify(code);
+    if (onlineRes) {
+      if (!onlineRes.ok) {
+        msg('editorMsg', `🌐 Çevrimiçi C++ Derleyici Hatası:\n${onlineRes.errors.join('\n')}`, 'err');
+        return false;
+      }
+      if (warnings.length) {
+        msg('editorMsg', `✅ Çevrimiçi C++ derleyici onayladı! (${warnings.length} uyarı):\n${warnings.map(w => '• ' + w.msg).join('\n')}`, 'ok');
+      } else {
+        msg('editorMsg', '✅ Çevrimiçi gerçek C++ derleyici doğrulaması başarılı! Hata yok.', 'ok');
+      }
+      return true;
+    }
+  }
+
+  if (warnings.length) {
+    msg('editorMsg', `✅ Çevrimdışı analiz tamamlandı (${warnings.length} uyarı):\n${warnings.map(w => '• ' + w.msg).join('\n')}`, 'ok');
+    return true;
+  }
+  msg('editorMsg', '✅ Tüm kod satır satır doğrulandı! Hata bulunamadı.', 'ok');
+  return true;
+}
+
+/* Real STK500v1 (Optiboot) OTG Flasher */
+function parseIntelHex(hexStr) {
+  const lines = hexStr.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  let maxAddr = 0;
+  const segments = [];
+  for (const line of lines) {
+    if (!line.startsWith(':')) continue;
+    const len = parseInt(line.slice(1, 3), 16);
+    const addr = parseInt(line.slice(3, 7), 16);
+    const type = parseInt(line.slice(7, 9), 16);
+    const data = new Uint8Array(len);
+    let sum = len + (addr >> 8) + (addr & 0xff) + type;
+    for (let i = 0; i < len; i++) {
+      const b = parseInt(line.slice(9 + i * 2, 11 + i * 2), 16);
+      data[i] = b;
+      sum += b;
+    }
+    const checksum = parseInt(line.slice(9 + len * 2, 11 + len * 2), 16);
+    if (((sum + checksum) & 0xff) !== 0) throw new Error('Intel HEX checksum hatası.');
+    if (type === 0x00) {
+      segments.push({ addr, data });
+      if (addr + len > maxAddr) maxAddr = addr + len;
+    } else if (type === 0x01) break;
+  }
+  if (maxAddr === 0) throw new Error('HEX dosyasında veri bulunamadı.');
+  if (maxAddr > 32256) throw new Error('Program Uno R3 (32 KB) sınırını aşıyor.');
+  const totalSize = Math.ceil(maxAddr / 128) * 128;
+  const buffer = new Uint8Array(totalSize).fill(0xff);
+  for (const seg of segments) buffer.set(seg.data, seg.addr);
+  return buffer;
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+function bytesToHex(arr) { return [...arr].map(b => b.toString(16).padStart(2, '0')).join(''); }
+let otgRxQueue = [], otgRxWaiters = [];
+
+function pushOtgBytes(buf) {
+  const view = new Uint8Array(buf);
+  for (let i = 0; i < view.length; i++) otgRxQueue.push(view[i]);
+  while (otgRxWaiters.length) {
+    const w = otgRxWaiters[0];
+    if (otgRxQueue.length >= w.count) {
+      otgRxWaiters.shift();
+      clearTimeout(w.timer);
+      w.resolve(new Uint8Array(otgRxQueue.splice(0, w.count)));
+    } else break;
+  }
+}
+function readOtgExact(count, timeoutMs = 1500) {
+  if (otgRxQueue.length >= count) return Promise.resolve(new Uint8Array(otgRxQueue.splice(0, count)));
+  return new Promise((resolve, reject) => {
+    const waiter = { count, resolve, reject, timer: null };
+    waiter.timer = setTimeout(() => {
+      const idx = otgRxWaiters.indexOf(waiter);
+      if (idx !== -1) otgRxWaiters.splice(idx, 1);
+      reject(new Error('Uno R3 yanıt vermedi (zaman aşımı).'));
+    }, timeoutMs);
+    otgRxWaiters.push(waiter);
+  });
+}
+function otgOpen(opts) { return new Promise((res, rej) => window.serial.open(opts, res, rej)); }
+function otgClose() { return new Promise(res => window.serial.close(res, res)); }
+function otgWriteHex(hex) { return new Promise((res, rej) => window.serial.writeHex(hex, res, rej)); }
+
+async function otgStkCmd(bytes, expectLen = 2, timeoutMs = 1500) {
+  otgRxQueue = [];
+  await otgWriteHex(bytesToHex(bytes));
+  const resp = await readOtgExact(expectLen, timeoutMs);
+  if (resp[0] !== 0x14 || resp[resp.length - 1] !== 0x10) {
+    throw new Error('STK500 senkronizasyon hatası (0x' + resp[0].toString(16) + ').');
+  }
+  return resp;
+}
+
+async function flashHexOverOtg(hexString, labelName) {
+  const progWrap = $('uploadProgressWrap');
+  const progBar = $('uploadProgressBar');
+  progWrap.style.display = 'block';
+  progBar.style.width = '0%';
+
+  const flashData = parseIntelHex(hexString);
+  const pageSize = 128;
+  const totalPages = flashData.length / pageSize;
+
+  msg('editorMsg', '🔌 OTG portu açılıyor ve Uno R3 resetleniyor...', '');
+  otgRxQueue = [];
+  otgRxWaiters = [];
+
+  try {
+    await otgOpen({ baudRate: 115200, dataBits: 8, stopBits: 1, parity: 0, dtr: false, rts: false });
+    await sleep(250);
+    await otgClose();
+    await otgOpen({ baudRate: 115200, dataBits: 8, stopBits: 1, parity: 0, dtr: true, rts: true });
+    await sleep(80);
+
+    window.serial.registerReadCallback(data => pushOtgBytes(data), () => {});
+
+    let synced = false;
+    for (let attempt = 0; attempt < 6; attempt++) {
+      try { await otgStkCmd([0x30, 0x20], 2, 450); synced = true; break; }
+      catch { await sleep(100); }
+    }
+    if (!synced) throw new Error('Optiboot senkronizasyonu başarısız. 0/1 (RX/TX) pinlerini çıkarıp yüklerken RESET tuşuna bir kez bas.');
+
+    await otgStkCmd([0x50, 0x20], 2, 1000);
+    for (let page = 0; page < totalPages; page++) {
+      const byteAddr = page * pageSize;
+      const wordAddr = byteAddr >> 1;
+      await otgStkCmd([0x55, wordAddr & 0xff, (wordAddr >> 8) & 0xff, 0x20], 2, 1000);
+      const pageBytes = flashData.slice(byteAddr, byteAddr + pageSize);
+      const cmd = new Uint8Array(4 + pageSize + 1);
+      cmd[0] = 0x64; cmd[1] = (pageSize >> 8) & 0xff; cmd[2] = pageSize & 0xff; cmd[3] = 0x46;
+      cmd.set(pageBytes, 4);
+      cmd[4 + pageSize] = 0x20;
+      await otgStkCmd(cmd, 2, 1500);
+
+      const pct = Math.round(((page + 1) / totalPages) * 100);
+      progBar.style.width = pct + '%';
+      msg('editorMsg', `🚀 OTG ile Uno R3’e yazılıyor: %${pct} (${page + 1}/${totalPages} sayfa)...`, '');
+    }
+    await otgStkCmd([0x51, 0x20], 2, 1000);
+    msg('editorMsg', `✅ “${labelName}” (${flashData.length} bayt) OTG üzerinden Uno R3’e başarıyla yüklendi!`, 'ok');
+  } finally {
+    await otgClose();
+  }
+}
+
+async function uploadCode() {
+  const uBtn = $('uploadBtn');
+  uBtn.disabled = true;
+  try {
+    if (loadedHexText) {
+      await ensureOtgPermission();
+      if ($('editorPortBadge')) $('editorPortBadge').textContent = '🔌 OTG: Bağlı';
+      await flashHexOverOtg(loadedHexText, loadedHexName || 'sketch.hex');
+      return;
+    }
+    if (!(await compileCode())) return;
+    await ensureOtgPermission();
+    if ($('editorPortBadge')) $('editorPortBadge').textContent = '🔌 OTG: Bağlı';
+    msg('editorMsg', '✅ Kod satır satır doğrulandı ve OTG bağlantısı kuruldu!\nNot: Android APK içinde yerel C++ derleyicisi (avr-gcc) çalışmadığından .ino dosyasını makine koduna (.hex) çevirmek için derlenmiş bir .hex seçebilir (📂 Dosya Aç) veya bilgisayardaki MuhsinIDE PC sürümünü kullanabilirsin.', 'ok');
+  } catch (err) {
+    msg('editorMsg', 'OTG Yükleme Hatası: ' + (err.message || err), 'err');
+  } finally {
+    uBtn.disabled = false;
+  }
+}
+
+async function safeDownloadFile(blob, filename) {
+  try {
+    const file = new File([blob], filename, { type: blob.type || 'application/octet-stream' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: filename });
+      return 'shared';
+    }
+  } catch {}
+  try {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1000);
+    return 'downloaded';
+  } catch {
+    return 'failed';
+  }
+}
+
+async function downloadIno() {
+  const rawName = ($('projectName').value.trim() || 'Yeni_Proje').replace(/[^a-zA-Z0-9_-]/g, '_');
+  const filename = rawName + '.ino';
+  const codeText = $('code').value;
+  const blob = new Blob([codeText], { type: 'text/plain;charset=utf-8' });
+  const res = await safeDownloadFile(blob, filename);
+  if (res === 'shared') {
+    msg('editorMsg', `✅ “${filename}” paylaşım/kaydetme menüsüyle dışa aktarıldı.`, 'ok');
+  } else if (res === 'downloaded') {
+    msg('editorMsg', `✅ “${filename}” indirildi.`, 'ok');
+  } else {
+    try { await navigator.clipboard.writeText(codeText); } catch {}
+    msg('editorMsg', `Dosya doğrudan indirilemedi; “${filename}” içeriği panoya kopyalandı.`, 'err');
+  }
+}
+
+/* Built-in Arduino & Library Examples */
+const BASIC_EXAMPLES = [
+  {
+    name: 'Blink (LED Yakıp Söndürme)',
+    desc: 'Dahili 13. pin LEDini 1 saniye arayla yakıp söndürür.',
+    code: `void setup() {\n  pinMode(LED_BUILTIN, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(LED_BUILTIN, HIGH);\n  delay(1000);\n  digitalWrite(LED_BUILTIN, LOW);\n  delay(1000);\n}\n`
+  },
+  {
+    name: 'AnalogReadSerial (Potansiyometre)',
+    desc: 'A0 pinindeki analog değeri okuyup Seri Port Ekranına yazar.',
+    code: `void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int deger = analogRead(A0);\n  Serial.println(deger);\n  delay(100);\n}\n`
+  },
+  {
+    name: 'Button (Buton ile LED)',
+    desc: '2. pindeki butona basıldığında 13. pindeki LEDi yakar.',
+    code: `const int butonPin = 2;\nconst int ledPin = 13;\n\nvoid setup() {\n  pinMode(butonPin, INPUT_PULLUP);\n  pinMode(ledPin, OUTPUT);\n}\n\nvoid loop() {\n  if (digitalRead(butonPin) == LOW) {\n    digitalWrite(ledPin, HIGH);\n  } else {\n    digitalWrite(ledPin, LOW);\n  }\n}\n`
+  },
+  {
+    name: 'Fade (PWM Parlaklık)',
+    desc: '9. pindeki LEDin parlaklığını yumuşakça artırıp azaltır.',
+    code: `int led = 9;\nint parlaklik = 0;\nint adim = 5;\n\nvoid setup() {\n  pinMode(led, OUTPUT);\n}\n\nvoid loop() {\n  analogWrite(led, parlaklik);\n  parlaklik = parlaklik + adim;\n  if (parlaklik <= 0 || parlaklik >= 255) {\n    adim = -adim;\n  }\n  delay(30);\n}\n`
+  },
+  {
+    name: 'HC-SR04 Mesafe Sensörü',
+    desc: 'Trig: 9, Echo: 10 pinleriyle santimetre cinsinden mesafe ölçer.',
+    code: `const int trigPin = 9;\nconst int echoPin = 10;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(trigPin, OUTPUT);\n  pinMode(echoPin, INPUT);\n}\n\nvoid loop() {\n  digitalWrite(trigPin, LOW);\n  delayMicroseconds(2);\n  digitalWrite(trigPin, HIGH);\n  delayMicroseconds(10);\n  digitalWrite(trigPin, LOW);\n  long sure = pulseIn(echoPin, HIGH);\n  int mesafe = sure * 0.034 / 2;\n  Serial.print("Mesafe: ");\n  Serial.print(mesafe);\n  Serial.println(" cm");\n  delay(300);\n}\n`
+  }
+];
+
+const LIB_EXAMPLES = [
+  {
+    name: 'Servo -> Sweep (Tarama)',
+    desc: '9. pindeki servo motoru 0° ile 180° arasında döndürür.',
+    code: `#include <Servo.h>\n\nServo motor;\n\nvoid setup() {\n  motor.attach(9);\n}\n\nvoid loop() {\n  for (int aci = 0; aci <= 180; aci += 1) {\n    motor.write(aci);\n    delay(15);\n  }\n  for (int aci = 180; aci >= 0; aci -= 1) {\n    motor.write(aci);\n    delay(15);\n  }\n}\n`
+  },
+  {
+    name: 'Wire -> I2C Adres Tarayıcı',
+    desc: 'I2C hattına bağlı sensör/LCD adreslerini Seri Portta listeler.',
+    code: `#include <Wire.h>\n\nvoid setup() {\n  Wire.begin();\n  Serial.begin(9600);\n  Serial.println("I2C taraniyor...");\n}\n\nvoid loop() {\n  for (byte adr = 1; adr < 127; adr++) {\n    Wire.beginTransmission(adr);\n    if (Wire.endTransmission() == 0) {\n      Serial.print("Cihaz bulundu: 0x");\n      Serial.println(adr, HEX);\n    }\n  }\n  delay(3000);\n}\n`
+  },
+  {
+    name: 'LiquidCrystal -> Merhaba Dünya',
+    desc: '16x2 LCD ekrana yazı ve geçen saniyeyi yazar.',
+    code: `#include <LiquidCrystal.h>\n\nLiquidCrystal lcd(12, 11, 5, 4, 3, 2);\n\nvoid setup() {\n  lcd.begin(16, 2);\n  lcd.print("MuhsinIDE Hazir!");\n}\n\nvoid loop() {\n  lcd.setCursor(0, 1);\n  lcd.print(millis() / 1000);\n  delay(500);\n}\n`
+  },
+  {
+    name: 'DHT -> Sıcaklık ve Nem (DHT11)',
+    desc: '2. pindeki DHT11 sensöründen sıcaklık ve nem okur.',
+    code: `#include <DHT.h>\n\n#define DHTPIN 2\n#define DHTTYPE DHT11\nDHT dht(DHTPIN, DHTTYPE);\n\nvoid setup() {\n  Serial.begin(9600);\n  dht.begin();\n}\n\nvoid loop() {\n  float nem = dht.readHumidity();\n  float sicaklik = dht.readTemperature();\n  Serial.print("Nem: %");\n  Serial.print(nem);\n  Serial.print(" | Sicaklik: ");\n  Serial.print(sicaklik);\n  Serial.println(" C");\n  delay(2000);\n}\n`
+  }
+];
+
+function openExamplesPage() {
+  renderExamples();
+  show('examples');
+}
+
+function loadExampleIntoEditor(name, code) {
+  loadedHexText = null;
+  loadedHexName = '';
+  $('projectName').value = name.replace(/[^a-zA-Z0-9_çğıöşüÇĞİÖŞÜ -]/g, '').trim().replace(/\s+/g, '_') || 'Ornek_Proje';
+  $('code').value = code;
+  updateLines();
+  show('editor');
+  msg('editorMsg', `📖 “${name}” örneği editöre yüklendi.`, 'ok');
+}
+
+function renderExamples() {
+  // Custom library examples extracted from uploaded .zip files
+  const customLibs = getCustomLibs();
+  const customExamples = [];
+  customLibs.forEach(lib => {
+    if (Array.isArray(lib.examples)) {
+      lib.examples.forEach(ex => customExamples.push({ libName: lib.name, name: ex.name, code: ex.code }));
+    }
+  });
+
+  $('customExamplesList').innerHTML = customExamples.length
+    ? customExamples.map((ex, idx) => `
+      <div class="lib-item">
+        <div>
+          <b>${escapeHtml(ex.libName)} → ${escapeHtml(ex.name)}</b>
+          <div class="small muted">Harici .zip kütüphanesinden çıkarılan örnek</div>
+        </div>
+        <button class="primary small" onclick="openCustomExample(${idx})">Aç</button>
+      </div>`).join('')
+    : '<p class="small muted" style="margin:0">Henüz harici .zip kütüphanesi eklenmedi. Kütüphanelerim sayfasından .zip eklediğinde içindeki örnekler burada otomatik görünür.</p>';
+
+  window._cachedCustomExamples = customExamples;
+
+  $('basicExamplesList').innerHTML = BASIC_EXAMPLES.map((ex, i) => `
+    <div class="lib-item">
+      <div>
+        <b>${escapeHtml(ex.name)}</b>
+        <div class="small muted">${escapeHtml(ex.desc)}</div>
+      </div>
+      <button class="secondary small" onclick="loadExampleIntoEditor(BASIC_EXAMPLES[${i}].name, BASIC_EXAMPLES[${i}].code)">Aç</button>
+    </div>`).join('');
+
+  $('libExamplesList').innerHTML = LIB_EXAMPLES.map((ex, i) => `
+    <div class="lib-item">
+      <div>
+        <b>${escapeHtml(ex.name)}</b>
+        <div class="small muted">${escapeHtml(ex.desc)}</div>
+      </div>
+      <button class="secondary small" onclick="loadExampleIntoEditor(LIB_EXAMPLES[${i}].name, LIB_EXAMPLES[${i}].code)">Aç</button>
+    </div>`).join('');
+}
+
+function openCustomExample(idx) {
+  const ex = (window._cachedCustomExamples || [])[idx];
+  if (!ex) return;
+  loadExampleIntoEditor(ex.name, ex.code);
+}
+
+/* Built-in & Custom (.zip) Libraries with Real .ino Example Extraction */
+const BUILTIN_LIBS = [
+  { name: 'Servo', header: 'Servo.h', desc: 'Servo motor kontrolü' },
+  { name: 'Wire (I2C)', header: 'Wire.h', desc: 'I2C sensör ve ekran haberleşmesi' },
+  { name: 'SPI', header: 'SPI.h', desc: 'SPI haberleşme protokolü' },
+  { name: 'EEPROM', header: 'EEPROM.h', desc: 'Kalıcı bellek okuma / yazma' },
+  { name: 'SoftwareSerial', header: 'SoftwareSerial.h', desc: 'Ek dijital pinlerden seri port' },
+  { name: 'LiquidCrystal', header: 'LiquidCrystal.h', desc: '16x2 / 20x4 LCD ekran kontrolü' },
+  { name: 'DHT Sensor', header: 'DHT.h', desc: 'DHT11 / DHT22 sıcaklık ve nem' }
+];
+
+function libKey() { return 'muhsin_libs_' + (activeUser || 'guest'); }
+function getCustomLibs() {
+  try { return JSON.parse(localStorage.getItem(libKey()) || '[]'); }
+  catch { return []; }
+}
+function saveCustomLibs(arr) {
+  localStorage.setItem(libKey(), JSON.stringify(arr));
+}
+function openLibrariesPage() {
+  renderLibraries();
+  show('libraries');
+}
+function renderLibraries() {
+  const custom = getCustomLibs();
+  $('customLibList').innerHTML = custom.length
+    ? custom.map((lib, i) => `
+      <div class="lib-item">
+        <div>
+          <b>${escapeHtml(lib.name)}</b>
+          <div class="small muted">#include &lt;${escapeHtml(lib.header)}&gt; · ${(lib.examples || []).length} örnek</div>
+        </div>
+        <div class="row">
+          <button class="secondary small" onclick="insertLibraryInclude('${escapeHtml(lib.header)}')">+ Koda Ekle</button>
+          <button class="photo-del" onclick="deleteCustomLib(${i})">Sil</button>
+        </div>
+      </div>`).join('')
+    : '<p class="small muted" style="margin:0">Henüz harici .zip kütüphane eklenmedi.</p>';
+
+  $('builtinLibList').innerHTML = BUILTIN_LIBS.map(lib => `
+    <div class="lib-item">
+      <div>
+        <b>${escapeHtml(lib.name)}</b>
+        <div class="small muted">${escapeHtml(lib.desc)} · &lt;${escapeHtml(lib.header)}&gt;</div>
+      </div>
+      <button class="secondary small" onclick="insertLibraryInclude('${escapeHtml(lib.header)}')">+ Koda Ekle</button>
+    </div>`).join('');
+}
+
+function insertLibraryInclude(header) {
+  const line = `#include <${header}>`;
+  const ta = $('code');
+  if (!ta.value.includes(line)) {
+    ta.value = line + '\n' + ta.value;
+    updateLines();
+  }
+  show('editor');
+  msg('editorMsg', `✅ ${line} koduna eklendi.`, 'ok');
+}
+
+async function parseZipLibrary(arrayBuffer) {
+  const bytes = new Uint8Array(arrayBuffer);
+  const view = new DataView(arrayBuffer);
+  const decoder = new TextDecoder('utf-8', { fatal: false });
+  const headers = [];
+  const examples = [];
+
+  let i = 0;
+  while (i < bytes.length - 30) {
+    if (bytes[i] === 0x50 && bytes[i+1] === 0x4b && bytes[i+2] === 0x03 && bytes[i+3] === 0x04) {
+      const compMethod = view.getUint16(i + 8, true);
+      const compSize = view.getUint32(i + 18, true);
+      const nameLen = view.getUint16(i + 26, true);
+      const extraLen = view.getUint16(i + 28, true);
+      const dataStart = i + 30 + nameLen + extraLen;
+      const fname = decoder.decode(bytes.slice(i + 30, i + 30 + nameLen));
+
+      if (!fname.includes('__MACOSX')) {
+        if (/\.h$/i.test(fname)) {
+          const base = fname.split('/').pop();
+          if (base && !headers.includes(base)) headers.push(base);
+        } else if (/\.ino$/i.test(fname) && compSize > 0 && dataStart + compSize <= bytes.length && examples.length < 10) {
+          try {
+            const rawSlice = bytes.slice(dataStart, dataStart + compSize);
+            let text = '';
+            if (compMethod === 0) {
+              text = decoder.decode(rawSlice);
+            } else if (compMethod === 8 && typeof DecompressionStream !== 'undefined') {
+              const ds = new DecompressionStream('deflate-raw');
+              const writer = ds.writable.getWriter();
+              writer.write(rawSlice);
+              writer.close();
+              const buf = await new Response(ds.readable).arrayBuffer();
+              text = decoder.decode(buf);
+            }
+            if (text.trim()) {
+              examples.push({ name: fname.split('/').pop().replace(/\.ino$/i, ''), code: text.slice(0, 12000) });
+            }
+          } catch {}
+        }
+      }
+      i = compSize > 0 ? dataStart + compSize : dataStart;
+    } else {
+      i++;
+    }
+  }
+  return { headers, examples };
+}
+
+function addZipLibrary(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = async () => {
+    const { headers, examples } = await parseZipLibrary(r.result);
+    const libName = f.name.replace(/\.zip$/i, '');
+    const mainHeader = headers[0] || (libName.replace(/[^a-zA-Z0-9_]/g, '') + '.h');
+    const arr = getCustomLibs();
+    arr.unshift({ name: libName, header: mainHeader, zipName: f.name, examples });
+    saveCustomLibs(arr);
+    renderLibraries();
+    msg('libMsg', `✅ “${libName}” eklendi (#include <${mainHeader}> · ${examples.length} örnek bulundu ve Örnekler sayfasına eklendi).`, 'ok');
+  };
+  r.readAsArrayBuffer(f);
+  e.target.value = '';
+}
+function deleteCustomLib(i) {
+  const arr = getCustomLibs();
+  arr.splice(i, 1);
+  saveCustomLibs(arr);
+  renderLibraries();
+}
+
+/* Real OTG Serial Monitor */
+function openSerialPage() { show('serial'); }
+function appendSerialText(str) {
+  const box = $('serialOutput');
+  if (box.textContent.startsWith('Seri port verisi bekleniyor')) box.textContent = '';
+  box.textContent += str;
+  if (box.textContent.length > 25000) box.textContent = box.textContent.slice(-20000);
+  box.scrollTop = box.scrollHeight;
+}
+function clearSerialOutput() { $('serialOutput').textContent = ''; }
+async function toggleSerialMonitor() {
+  const btn = $('serialToggleBtn');
+  const badge = $('serialConnBadge');
+  if (serialMonitorOpen) {
+    if (window.serial) window.serial.close(() => {}, () => {});
+    serialMonitorOpen = false;
+    btn.textContent = '▶ Bağlan ve Oku';
+    badge.textContent = '● BAĞLI DEĞİL';
+    badge.className = 'status-pill offline';
+    msg('serialMsg', 'Seri port bağlantısı kapatıldı.', '');
+    return;
+  }
+  try {
+    await ensureOtgPermission();
+    const baud = parseInt($('serialBaud').value, 10) || 9600;
+    await new Promise((res, rej) => window.serial.open({ baudRate: baud, dataBits: 8, stopBits: 1, parity: 0 }, res, rej));
+    serialMonitorOpen = true;
+    btn.textContent = '⏹ Bağlantıyı Kes';
+    badge.textContent = `● BAĞLI (${baud})`;
+    badge.className = 'status-pill online';
+    clearSerialOutput();
+    msg('serialMsg', `✅ Seri port ${baud} baud hızında açıldı.`, 'ok');
+    const decoder = new TextDecoder('utf-8', { fatal: false });
+    window.serial.registerReadCallback(
+      data => appendSerialText(decoder.decode(new Uint8Array(data), { stream: true })),
+      err => msg('serialMsg', 'Okuma hatası: ' + err, 'err')
+    );
+  } catch (err) {
+    msg('serialMsg', err.message || String(err), 'err');
+  }
+}
+function sendSerialData() {
+  const inp = $('serialSendInput');
+  const txt = inp.value;
+  if (!txt) return;
+  if (!serialMonitorOpen || !window.serial) {
+    msg('serialMsg', 'Önce “▶ Bağlan ve Oku” ile seri porta bağlan.', 'err');
+    return;
+  }
+  const end = $('serialLineEnd').value.replace('\\n', '\n').replace('\\r', '\r');
+  window.serial.write(txt + end, () => {
+    appendSerialText('\n> ' + txt + '\n');
+    inp.value = '';
+  }, err => msg('serialMsg', 'Gönderme hatası: ' + err, 'err'));
+}
+
+/* Built-in Smart AI Assistant (Works WITHOUT API Key + Optional Gemini API) */
+let pendingAiFixCode = null;
+
+let aiDevToastTimer = null;
+function showAiDevToast() {
+  const t = $('aiDevToast');
+  if (!t) return;
+  if (aiDevToastTimer) clearTimeout(aiDevToastTimer);
+  t.classList.remove('show');
+  requestAnimationFrame(() => {
+    t.classList.add('show');
+    aiDevToastTimer = setTimeout(() => {
+      t.classList.remove('show');
+    }, 4500);
+  });
+}
+function hideAiDevToast() {
+  const t = $('aiDevToast');
+  if (aiDevToastTimer) clearTimeout(aiDevToastTimer);
+  if (t) t.classList.remove('show');
+}
+
+function openAiPage() {
+  if (!navigator.onLine) {
+    msg('homeMsg', 'Yapay Zeka Asistanı yalnızca çevrimiçi ortamda kullanılabilir.', 'err');
+    return;
+  }
+  if ($('aiApiKeyInput')) $('aiApiKeyInput').value = localStorage.getItem('muhsin_ai_key') || '';
+  show('ai');
+  showAiDevToast();
+}
+function toggleAiSettings() {
+  const box = $('aiSettingsBox');
+  box.style.display = box.style.display === 'none' ? 'block' : 'none';
+}
+function saveAiApiKey() {
+  const k = ($('aiApiKeyInput').value || '').trim();
+  localStorage.setItem('muhsin_ai_key', k);
+  msg('aiMsg', k ? '✅ İsteğe bağlı Gemini API anahtarı kaydedildi.' : 'API anahtarı temizlendi (Dahili Akıllı Asistan aktif).', 'ok');
+  $('aiSettingsBox').style.display = 'none';
+}
+
+function appendChatMsg(role, text, actionBtn) {
+  const box = $('aiChatBox');
+  const div = document.createElement('div');
+  div.className = 'chat-msg ' + role;
+  div.textContent = text;
+  if (actionBtn) {
+    const wrap = document.createElement('div');
+    wrap.style.marginTop = '8px';
+    wrap.appendChild(actionBtn);
+    div.appendChild(wrap);
+  }
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function applyAiCodeToEditor(code, label) {
+  $('code').value = code;
+  updateLines();
+  show('editor');
+  msg('editorMsg', `🤖 ${label} editöre uygulandı!`, 'ok');
+}
+
+function askAiQuick(prompt) {
+  $('aiPromptInput').value = prompt;
+  sendAiPrompt();
+}
+function askAiWithEditorCode() {
+  const code = $('code').value || '';
+  $('aiPromptInput').value = 'Kodumu incele:\n' + code;
+  sendAiPrompt();
+}
+
+function builtInAiRespond(prompt) {
+  const low = prompt.toLowerCase();
+
+  // 1. If prompt contains Arduino code or asks to inspect code -> analyze & offer auto-fix
+  const looksLikeCode = /void\s+(setup|loop)|pinmode|digitalwrite|analogread|serial\.|kodumu incele/i.test(prompt);
+  if (looksLikeCode) {
+    const targetCode = prompt.includes('Kodumu incele:') ? prompt.split('Kodumu incele:')[1].trim() : prompt;
+    const { errors, warnings } = fullArduinoAnalyze(targetCode);
+    if (!errors.length && !warnings.length) {
+      appendChatMsg('ai', '✅ Kodunu satır satır inceledim; sözdizimi, parantez veya kütüphane hatası görünmüyor!');
+      return;
+    }
+    const fixed = autoFixArduinoCode(targetCode);
+    pendingAiFixCode = fixed;
+    let report = '🔍 Kodunu inceledim ve şu noktaları buldum:\n\n';
+    if (errors.length) report += errors.map(e => '❌ ' + e.msg).join('\n') + '\n';
+    if (warnings.length) report += warnings.map(w => '⚠️ ' + w.msg).join('\n') + '\n';
+    report += '\nBu hataları senin için otomatik düzelteyim mi?';
+
+    const btn = document.createElement('button');
+    btn.className = 'primary small';
+    btn.textContent = '✅ Evet, Otomatik Düzelt ve Editöre Uygula';
+    btn.onclick = () => applyAiCodeToEditor(fixed, 'Düzeltilmiş kod');
+    appendChatMsg('ai', report, btn);
+    return;
+  }
+
+  // 2. Smart built-in templates for common Arduino Uno R3 topics
+  const topics = [
+    { kw: ['blink', 'led', 'yakıp', 'söndür'], ex: BASIC_EXAMPLES[0], tip: '13. pindeki dahili LED için hazır Blink kodu:' },
+    { kw: ['potansiyometre', 'analog', 'a0'], ex: BASIC_EXAMPLES[1], tip: 'A0 pininden analog değer okuyup Seri Portta gösteren kod:' },
+    { kw: ['buton', 'button', 'düğme'], ex: BASIC_EXAMPLES[2], tip: '2. pindeki butonla 13. pindeki LEDi kontrol eden kod:' },
+    { kw: ['fade', 'pwm', 'parlaklık'], ex: BASIC_EXAMPLES[3], tip: '9. pindeki LEDin parlaklığını PWM ile ayarlayan kod:' },
+    { kw: ['mesafe', 'hc-sr04', 'ultrasonik', 'hcsr04'], ex: BASIC_EXAMPLES[4], tip: 'HC-SR04 (Trig: 9, Echo: 10) mesafe ölçüm kodu:' },
+    { kw: ['servo', 'motor'], ex: LIB_EXAMPLES[0], tip: '9. pindeki Servo motoru 0-180° döndüren kod:' },
+    { kw: ['i2c', 'tarayıcı', 'wire', 'adres'], ex: LIB_EXAMPLES[1], tip: 'I2C cihazlarının adresini bulan tarayıcı kodu:' },
+    { kw: ['lcd', 'ekran', '16x2'], ex: LIB_EXAMPLES[2], tip: '16x2 LCD ekran için hazır kod:' },
+    { kw: ['dht', 'sıcaklık', 'nem'], ex: LIB_EXAMPLES[3], tip: 'DHT11 sıcaklık ve nem sensörü kodu:' }
+  ];
+
+  for (const t of topics) {
+    if (t.kw.some(k => low.includes(k))) {
+      const btn = document.createElement('button');
+      btn.className = 'primary small';
+      btn.textContent = '📋 Kodu Editöre Aktar';
+      btn.onclick = () => applyAiCodeToEditor(t.ex.code, t.ex.name);
+      appendChatMsg('ai', `${t.tip}\n\n${t.ex.code}`, btn);
+      return;
+    }
+  }
+
+  appendChatMsg('ai', 'Arduino Uno R3 kodunu doğrudan buraya yapıştırırsan hatalı satırları bulup otomatik düzeltebilirim. Ayrıca Blink, HC-SR04, Servo, DHT11, LCD, Buton, PWM veya I2C hakkında hazır kod isteyebilirsin!');
+}
+
+async function sendAiPrompt() {
+  if (!navigator.onLine) {
+    msg('aiMsg', 'İnternet bağlantısı yok. Yapay Zeka yalnızca çevrimiçi modda çalışır.', 'err');
+    return;
+  }
+  const prompt = ($('aiPromptInput').value || '').trim();
+  if (!prompt) return;
+  appendChatMsg('user', prompt);
+  $('aiPromptInput').value = '';
+
+  const apiKey = (localStorage.getItem('muhsin_ai_key') || '').trim();
+  if (!apiKey) {
+    builtInAiRespond(prompt);
+    return;
+  }
+
+  $('aiSendBtn').disabled = true;
+  msg('aiMsg', '🤖 Yanıt hazırlanıyor...', '');
+  try {
+    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(apiKey), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: 'Sen MuhsinIDE içinde çalışan Türkçe bir Arduino Uno R3 asistanısın. Hataları satır numarasıyla göster ve çalışan kodu ver.\n\nKullanıcı: ' + prompt }] }]
+      })
+    });
+    const data = await res.json();
+    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (reply) {
+      appendChatMsg('ai', reply);
+      $('aiMsg').style.display = 'none';
+    } else {
+      builtInAiRespond(prompt);
+      $('aiMsg').style.display = 'none';
+    }
+  } catch {
+    builtInAiRespond(prompt);
+    $('aiMsg').style.display = 'none';
+  } finally {
+    $('aiSendBtn').disabled = false;
+  }
+}
+
+/* Photos (Persisted per Account) */
+function photoKey() {
+  return 'muhsin_photos_' + (activeUser || 'guest');
+}
+function getPhotos() {
+  try { return JSON.parse(localStorage.getItem(photoKey()) || '[]'); }
+  catch { return []; }
+}
+function savePhotos(arr) {
+  try {
+    localStorage.setItem(photoKey(), JSON.stringify(arr));
+    return true;
+  } catch {
+    msg('photoMsg', 'Depolama alanı doldu. Daha küçük boyutlu fotoğraflar eklemeyi dene.', 'err');
+    return false;
+  }
+}
+function openPhotosPage() {
+  renderPhotos();
+  show('photos');
+}
+let activeLightboxPhoto = null;
+let lightboxZoom = 1;
+
+function renderPhotos() {
+  const arr = getPhotos();
+  $('photoGrid').innerHTML = arr.length
+    ? arr.map((ph, i) => `
+      <div class="photo-card">
+        <img src="${ph.data}" alt="Devre fotoğrafı" onclick="openPhotoLightbox(${i})">
+        <div class="photo-meta">
+          <span class="small muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(ph.name)}</span>
+          <button class="photo-del" onclick="deletePhoto(${i})">Sil</button>
+        </div>
+      </div>`).join('')
+    : '<p class="muted">Henüz devre fotoğrafı eklenmedi.</p>';
+}
+
+function openPhotoLightbox(i) {
+  const ph = getPhotos()[i];
+  if (!ph) return;
+  activeLightboxPhoto = ph;
+  lightboxZoom = 1;
+  $('lightboxTitle').textContent = ph.name || 'Devre Fotoğrafı';
+  $('lightboxImg').src = ph.data;
+  $('lightboxImg').style.transform = 'scale(1)';
+  $('photoLightbox').classList.add('open');
+}
+function closePhotoLightbox() {
+  $('photoLightbox').classList.remove('open');
+}
+function zoomLightbox(delta) {
+  lightboxZoom = Math.min(4, Math.max(0.5, lightboxZoom + delta));
+  $('lightboxImg').style.transform = `scale(${lightboxZoom})`;
+}
+function resetLightboxZoom() {
+  lightboxZoom = 1;
+  $('lightboxImg').style.transform = 'scale(1)';
+}
+
+async function downloadLightboxPng() {
+  if (!activeLightboxPhoto) return;
+  const img = new Image();
+  img.onload = async () => {
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth || 800;
+    c.height = img.naturalHeight || 600;
+    c.getContext('2d').drawImage(img, 0, 0);
+    c.toBlob(async blob => {
+      const base = (activeLightboxPhoto.name || 'devre').replace(/\.[^.]+$/, '');
+      await safeDownloadFile(blob, base + '.png');
+    }, 'image/png');
+  };
+  img.src = activeLightboxPhoto.data;
+}
+
+async function downloadLightboxPdf() {
+  if (!activeLightboxPhoto) return;
+  const img = new Image();
+  img.onload = async () => {
+    const c = document.createElement('canvas');
+    const w = img.naturalWidth || 800;
+    const h = img.naturalHeight || 600;
+    c.width = w; c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0);
+    const jpegDataUrl = c.toDataURL('image/jpeg', 0.92);
+    const binStr = atob(jpegDataUrl.split(',')[1]);
+    const jpgBytes = new Uint8Array(binStr.length);
+    for (let i = 0; i < binStr.length; i++) jpgBytes[i] = binStr.charCodeAt(i);
+
+    const pageW = 595, pageH = 842, margin = 36;
+    const scale = Math.min((pageW - margin * 2) / w, (pageH - margin * 2) / h);
+    const dw = (w * scale).toFixed(2), dh = (h * scale).toFixed(2);
+    const dx = ((pageW - w * scale) / 2).toFixed(2), dy = ((pageH - h * scale) / 2).toFixed(2);
+
+    const enc = new TextEncoder();
+    const parts = [];
+    const offsets = [0];
+    let len = 0;
+    const pushStr = s => { const b = enc.encode(s); parts.push(b); len += b.length; };
+    const pushBytes = b => { parts.push(b); len += b.length; };
+
+    pushStr('%PDF-1.4\n');
+    offsets.push(len); pushStr('1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n');
+    offsets.push(len); pushStr('2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n');
+    offsets.push(len); pushStr(`3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >> endobj\n`);
+    offsets.push(len); pushStr(`4 0 obj << /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpgBytes.length} >> stream\n`);
+    pushBytes(jpgBytes);
+    pushStr('\nendstream endobj\n');
+    const content = `q ${dw} 0 0 ${dh} ${dx} ${dy} cm /Im0 Do Q`;
+    offsets.push(len); pushStr(`5 0 obj << /Length ${content.length} >> stream\n${content}\nendstream endobj\n`);
+    const xrefPos = len;
+    pushStr(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);
+    for (let i = 1; i < offsets.length; i++) pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+    pushStr(`trailer << /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+
+    const pdfBlob = new Blob(parts, { type: 'application/pdf' });
+    const base = (activeLightboxPhoto.name || 'devre').replace(/\.[^.]+$/, '');
+    await safeDownloadFile(pdfBlob, base + '.pdf');
+  };
+  img.src = activeLightboxPhoto.data;
+}
+function addPhotos(e) {
+  const files = [...e.target.files];
+  if (!files.length) return;
+  const arr = getPhotos();
+  let done = 0;
+  files.forEach(f => {
+    const r = new FileReader();
+    r.onload = () => {
+      arr.unshift({ name: f.name, data: r.result });
+      done++;
+      if (done === files.length) {
+        if (savePhotos(arr)) {
+          $('photoMsg').style.display = 'none';
+          renderPhotos();
+        }
+      }
+    };
+    r.readAsDataURL(f);
+  });
+  e.target.value = '';
+}
+function deletePhoto(i) {
+  const arr = getPhotos();
+  arr.splice(i, 1);
+  savePhotos(arr);
+  renderPhotos();
+}
+
+/* Backup & Restore */
+function backupAll() {
+  const data = { app: 'MuhsinIDE Arduino Uno R3', user: activeUser, projects: getProjects() };
+  download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), 'muhsin-ide-yedek.json');
+}
+function restoreFile(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      if (f.name.endsWith('.ino')) {
+        const name = f.name.replace(/\.ino$/i, '');
+        localStorage.setItem(storageKey(name), JSON.stringify({ name, code: r.result, updated: new Date().toISOString() }));
+      } else {
+        const d = JSON.parse(r.result);
+        (d.projects || []).forEach(p => localStorage.setItem(storageKey(p.name), JSON.stringify(p)));
+      }
+      alert('Yedek başarıyla içe aktarıldı.');
+      updateHome();
+    } catch {
+      alert('Dosya okunamadı.');
+    }
+  };
+  r.readAsText(f);
+  e.target.value = '';
+}
+
+function download(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function msg(id, text, type = '') {
+  const el = $(id);
+  el.className = 'notice' + (type ? ' ' + type : '');
+  el.textContent = text;
+  el.style.display = 'block';
+}
+
+/* Startup: Always show Login first; if Remember Me is active, auto-enter Home after 1 second */
+(function init() {
+  const lastUser = localStorage.getItem('muhsin_ide_last_user') || '';
+  $('loginUser').value = lastUser;
+  const rememberedUser = localStorage.getItem(REMEMBER_KEY);
+  const accounts = getAccounts();
+  if (rememberedUser && accounts[rememberedUser]) {
+    $('loginUser').value = rememberedUser;
+    $('remember').checked = true;
+    $('autoLoginBanner').textContent = '👋 ' + rememberedUser + ', beni hatırla aktif! 1 saniye içinde ana sayfaya yönlendiriliyorsun...';
+    $('autoLoginBanner').style.display = 'block';
+    autoLoginTimer = setTimeout(() => {
+      activeUser = rememberedUser;
+      sessionStorage.setItem('muhsin_ide_active', rememberedUser);
+      $('autoLoginBanner').style.display = 'none';
+      show('home', false);
+    }, 1000);
+  }
+})();
+</script>
+</body>
+</html>

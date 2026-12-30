@@ -1,0 +1,21 @@
+{
+  "name": "com.muhsin.muhsinide",
+  "displayName": "MuhsinIDE",
+  "version": "1.0.9",
+  "description": "MuhsinIDE — Arduino Uno R3 Mobil OTG Geliştirme Arayüzü",
+  "main": "index.js",
+  "dependencies": {
+    "cordovarduino": "^0.0.10"
+  },
+  "devDependencies": {
+    "cordova-android": "^13.0.0"
+  },
+  "cordova": {
+    "plugins": {
+      "cordovarduino": {}
+    },
+    "platforms": [
+      "android"
+    ]
+  }
+}
